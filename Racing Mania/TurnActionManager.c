@@ -24,6 +24,10 @@ void DoAction(GameData *gamedata, Actions action)
             invalid = main_infirmary(gamedata);
             break;
 
+        case DoRace:
+            invalid = main_race_hub(gamedata);
+            break;
+
         default:
             break;
     }

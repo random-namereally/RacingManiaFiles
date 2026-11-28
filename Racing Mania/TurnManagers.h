@@ -14,6 +14,7 @@ typedef enum
     DoRest,
     DoRecreation,
     DoInfirmary,
+    DoRace,
 }   Actions;
 
 void DoAction(GameData *gamedata, Actions action);
@@ -21,5 +22,6 @@ int main_training_hub(GameData *gamedata);
 void main_rest(GameData *gamedata);
 int main_infirmary(GameData *gamedata);
 void TurnTransition(GameData *gamedata);
+int main_race_hub(GameData *gamedata);
 
 #endif

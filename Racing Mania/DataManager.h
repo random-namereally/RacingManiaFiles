@@ -7,6 +7,19 @@
 #define MAX_ENERGY 1000
 #define MAX_MULT 10
 
+#define MAX_TRACKS 10 // should be 12 but currently 10
+#define DEBUG_MODE 1 // set to 0 if you don't want debug prints
+
+#define LOAD_SUCCESS      0
+#define LOAD_ERR_NULL     11
+#define LOAD_ERR_MISSING  12
+#define LOAD_ERR_NAME     131
+#define LOAD_ERR_INT      132
+#define LOAD_ERR_SCHED    133
+
+#define GAMELENGTH 72
+#define RACES_PER_TURN 10
+
 typedef enum { //This essentially is an enum for ease of understanding in how the goto_scene works.
     SceneStartMenu,
     SceneStartCareer,
@@ -16,6 +29,7 @@ typedef enum { //This essentially is an enum for ease of understanding in how th
     SceneBlackjack,
     SceneActionHub,
     SceneTrainingHub,
+    SceneRaceHub,
     SceneEnding,
     SceneError,
     SceneExitGame,
@@ -202,28 +216,37 @@ typedef struct {
     } TrackMapData;
 
     typedef struct { // These are the data for each track which may be used outside of a race
+        char name[NAMESIZE];
         int id;
         int length;
         int ground;
         int prestige; //Open<G3<G2<G1 from lowest to highest
         int stamina_check;//1-3 from bad to meh to fit
         int power_check;//1-3 from bad to meh to fit
+        int guts_check;//1-3 from bad to meh to fit
         int fan_requirement;
         int fan_reward;
-        int race_requirement; //Used to lookup if player has won a different race so 2 will go to the 2nd race in the special racelist
-        char name[NAMESIZE];
-        int scheduled_turn;   // turn it happens in (so we know where to place it)
+        int race_requirement; // Used to lookup if player has won a different race so 2 will go to the 2nd race in the special racelist
         int entered;          // If player is in the race (Entered, Not Entered, Mandatory, Blocked, Was Entered, Was mandatory)
+        int scheduled_turn[3];   // turn it happens in (so we know where to place it)
     } TrackMetaData; // Lighter data that all a player needs to see
 
     typedef struct { // Data of each racer in a race
 
+        char* name[NAMESIZE];
+        int strategy;
+        int racepower;
+        int raceguts;
+        int racewit;
+
         float meters_ran;
         float meters_left;
         float progress_percent;
+        int final_rank;
+        int final_time;
 
         float left_distance;
-        float dright_distance;
+        float right_distance;
 
         float current_angle;
         float max_angle_change;
@@ -247,6 +270,9 @@ typedef struct {
 
         float challenge_velocity_boost;
         float challenge_acc_boost;
+
+        int is_late;
+        int is_rushed;
     } RaceRacerData;
 
     typedef struct { // This is the track itself once loaded
@@ -272,8 +298,8 @@ typedef struct {
     Trainer trainer;
     Date date;
     Racer rival[50];
-    RaceRacerData racer[20];
-    TrackMetaData trackmetadata[30];
+    TrackMetaData trackmetadata[MAX_TRACKS];
+    TrackMetaData *sorted_metadata[GAMELENGTH][RACES_PER_TURN];
     int rain_chance;
 } GameData; //All data that needs to be funneled out of the game.
 
@@ -301,5 +327,12 @@ int input_integer(int min, int max, int *input);
 int input_character(char *input);
 int clamp(int value, int low, int high);
 int round_up(float input);
+
+// Compilers and sorters for racedata
+void metadata_compiler(GameData *gamedata);
+// static void mapdata_compiler(GameData *gamedata);
+// static void sort_races(GameData *gamedata);
+int load_track_metadata(TrackMetaData *meta, int i);
+static void sort_metadata(GameData *gamedata);
 
 #endif

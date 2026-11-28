@@ -20,6 +20,7 @@ Deeper explanations can be inside the header itself. Thank you!
     #include <math.h>
     #include <ctype.h>
     #include <stdbool.h>
+    #include <direct.h>
 
 // User-defined headers
 

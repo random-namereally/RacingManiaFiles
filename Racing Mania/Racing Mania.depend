@@ -9,7 +9,7 @@
 
 1793685360 c:\users\youop\downloads\racing mania\gamelogic.h
 
-1795798786 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\main.c
+1795859396 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\main.c
 	"GameHeaders.h"
 
 1794326641 c:\users\youop\documents\github\racingmaniafiles\racing mania\gamelogic.h
@@ -50,15 +50,15 @@
 
 1794305964 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\shareddisplay.c
 
-1795704673 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.c
+1795876666 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.c
 	"GameHeaders.h"
 
-1795704673 c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.h
+1795876666 c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.h
 
-1795796919 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\actionhub.c
+1795849872 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\actionhub.c
 	"GameHeaders.h"
 
-1795569169 c:\users\youop\documents\github\racingmaniafiles\racing mania\gameheaders.h
+1795854493 c:\users\youop\documents\github\racingmaniafiles\racing mania\gameheaders.h
 	"header_name.h"
 	<stdio.h>
 	<stdlib.h>
@@ -67,6 +67,7 @@
 	<math.h>
 	<ctype.h>
 	<stdbool.h>
+	<direct.h>
 	"DataManager.h"
 	"GenericFunctions.h"
 	"TurnManagers.h"
@@ -92,7 +93,7 @@
 1795394918 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\tempholder.c
 	"GameHeaders.h"
 
-1795675738 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\startcareer.c
+1795798910 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\startcareer.c
 	"GameHeaders.h"
 
 1794675907 c:\users\youop\documents\github\racingmaniafiles\racing mania\debug.h
@@ -139,12 +140,12 @@
 1795526834 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\postturnshandler.c
 	"GameHeaders.h"
 
-1795797669 c:\users\youop\documents\github\racingmaniafiles\racing mania\turnmanagers.h
+1795849885 c:\users\youop\documents\github\racingmaniafiles\racing mania\turnmanagers.h
 
 1795574281 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\turntransitionmanager.c
 	"GameHeaders.h"
 
-1795797248 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\turnactionmanager.c
+1795849872 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\turnactionmanager.c
 	"GameHeaders.h"
 
 1795680263 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\restmanager.c
@@ -154,5 +155,8 @@
 	"GameHeaders.h"
 
 1795798735 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\traininghub.c
+	"GameHeaders.h"
+
+1795857363 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\racehub.c
 	"GameHeaders.h"
 
