@@ -18,6 +18,7 @@ static int race_select(GameData *gamedata, int turn, int *slot);
 static void draw_race_overview(int turn, int slot, GameData *gamedata, MenuInputs *input);
 static int execute_race_overview(MenuInputs *input, GameData *gamedata,int turn,int slot);
 static int race_overview(GameData *gamedata, int turn, int slot);
+static int race_configure(GameData *gamedata, int turn, int slot);
 
 int main_race_hub(GameData *gamedata)
 {
@@ -32,9 +33,9 @@ int main_race_hub(GameData *gamedata)
 
             case RaceSelect:    current_scene = race_select(gamedata, turn, &slot);   break;
             case RaceOverview:  current_scene = race_overview(gamedata, turn, slot);           break;
-/*
-            case RaceConfigure: current_scene = race_configure(gamedata);                               break;
-            case RaceRender:    current_scene = race_render(gamedata);                                  break;
+
+            case RaceConfigure: current_scene = race_configure(gamedata, turn, slot);                               break;
+            /*case RaceRender:    current_scene = race_render(gamedata);                                  break;
             case RaceSimulate:  current_scene = race_simulate(gamedata);                                break;
 
             case RaceAftermath: current_scene = race_aftermath(gamedata);                               break;*/
@@ -176,5 +177,19 @@ static int execute_race_overview(MenuInputs *input, GameData *gamedata, int turn
     if (!meets_fan_min)                               return RaceOverview;
 
     return RaceConfigure;
+}
+
+static int race_configure(GameData *gamedata, int turn, int slot)
+{
+    MenuInputs input;
+    reset_inputs(&input);
+
+    //update_rivals
+    //load_racesimdata
+    //load_racersimdata
+
+    draw_race_overview(turn, slot, gamedata, &input);
+    std_get_int(1, 2, &input, gamedata, draw_race_overview, std_status_msg);
+    return execute_race_overview(&input, gamedata, turn, slot);
 }
 

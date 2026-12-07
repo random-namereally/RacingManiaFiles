@@ -10,12 +10,20 @@
 #define MAX_TRACKS 30 // should be 12 but currently 10
 #define DEBUG_MODE 1 // set to 0 if you don't want debug prints
 
-#define LOAD_SUCCESS      0
-#define LOAD_ERR_NULL     11
-#define LOAD_ERR_MISSING  12
-#define LOAD_ERR_NAME     131
-#define LOAD_ERR_INT      132
-#define LOAD_ERR_SCHED    133
+#define LOAD_SUCCESS        0
+
+#define LOAD_ERR_NULL       11
+#define LOAD_ERR_MISSING    12
+
+#define LOAD_ERR_NAME       231
+#define LOAD_ERR_INT        232
+#define LOAD_ERR_SCHED      233
+
+#define LOAD_ERR_ID         31
+#define LOAD_ERR_ELEVATION  321
+#define LOAD_ERR_CURVE      322
+#define LOAD_ERR_LEFT       323
+#define LOAD_ERR_RIGHT      324
 
 #define GAMELENGTH 72
 #define RACES_PER_TURN 10
@@ -209,10 +217,10 @@ typedef struct {
 
     typedef struct { // These are the instructions for making the track
         int id;
-        int elevation[2][30]; // format for all of this is
-        int curve[2][30];
-        int left_width[2][30];
-        int right_width[2][30];
+        int elevation[30][2]; // format for all of this is
+        int curve[30][2];
+        int left_width[30][2];
+        int right_width[30][2];
     } TrackMapData;
 
     typedef struct { // These are the data for each track which may be used outside of a race
@@ -332,9 +340,8 @@ int round_up(float input);
 
 // Compilers and sorters for racedata
 void metadata_compiler(GameData *gamedata);
-// static void mapdata_compiler(GameData *gamedata);
-// static void sort_races(GameData *gamedata);
+void mapdata_compiler(GameData *gamedata);
 int load_track_metadata(TrackMetaData *meta, int i);
-
+int load_track_mapdata(TrackMapData *map, int i);
 
 #endif
