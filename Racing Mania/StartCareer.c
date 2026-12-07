@@ -59,8 +59,10 @@ static void display_menu(int min, int max, GameData *gamedata, MenuInputs *input
             else {printf(" [Required]");}
 
     printf("\n4. Start Game");
-            if(gamedata->trainee.is_trainee_named+gamedata->trainer.is_trainer_named!=2)
+            if(gamedata->trainee.is_trainee_named+gamedata->trainer.is_trainer_named!=2&&DEBUG_MODE!=1)
             {printf(" [Locked]");}
+
+    printf("\n");
 
     std_prompt("Selection", min, max);
 }
@@ -84,7 +86,7 @@ static int execute (MenuInputs *input, GameData *gamedata, int can_start)
         case NameTrainee:    name_entity(input, gamedata, 1); return SceneStartCareer;
         case NameTrainer:    name_entity(input, gamedata, 2); return SceneStartCareer;
         case StartGame:
-                            if(can_start==true){return SceneActionHub;}
+                            if(can_start==true||DEBUG_MODE){return SceneActionHub;}
 
                             printf("\n\nFinish Setup"); getflush(); return SceneStartCareer;
         default: printf("\n\n[Error: No code to execute. Check execute() or min and max?]"); return SceneError;

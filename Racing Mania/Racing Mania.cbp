@@ -52,6 +52,9 @@
 		<Unit filename="InfirmaryManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
+		<Unit filename="RaceHub.c">
+			<Option compilerVar="CC" />
+		</Unit>
 		<Unit filename="RestManager.c">
 			<Option compilerVar="CC" />
 		</Unit>
@@ -59,6 +62,9 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="StartMenu.c">
+			<Option compilerVar="CC" />
+		</Unit>
+		<Unit filename="TrainingHub.c">
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="TurnActionManager.c">
@@ -79,9 +85,6 @@
 			<Option compilerVar="CC" />
 		</Unit>
 		<Unit filename="training.h" />
-		<Unit filename="training_main.c">
-			<Option compilerVar="CC" />
-		</Unit>
 		<Extensions>
 			<lib_finder disable_auto="1" />
 		</Extensions>

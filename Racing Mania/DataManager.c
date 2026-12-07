@@ -1,5 +1,7 @@
 #include"GameHeaders.h"
 
+static void sort_metadata(GameData *gamedata);
+
 // Initializes all values needed for game startup (WIP)
 void initialize_game(GameData *gamedata)
 {
@@ -59,6 +61,7 @@ void initialize_game(GameData *gamedata)
         .debt = 0,
         .debt_limit = 0,
         .credit_score = 0,
+        .raceslotid = UNSET,
     };
 
     gamedata->date = (Date)
@@ -191,14 +194,17 @@ void update_racer_stat(Racer *racer, Pass stat_type, float modifier)
 void update_trainer_stat(Trainer *trainer, Pass stat_type, int modifier)
 // update_trainer_stat(&trainer, NumCash, +1)
 {
+    int rounded = round_up(modifier);
+
     switch (stat_type)
     {
 
         // Trainer finance
-        case NumCash:                   trainer->cash               += modifier; break;
-        case NumDebt:                   trainer->debt               += modifier; break;
-        case NumDebtLimit:              trainer->debt_limit         += modifier; break;
-        case NumCreditScore:            trainer->credit_score       += modifier; break;
+        case NumCash:                   trainer->cash               = clamp(trainer->cash + rounded, 0, 100000); break;
+        case NumDebt:                   trainer->debt               = clamp(trainer->debt + rounded, 0, 100000); break;
+        case NumDebtLimit:              trainer->debt_limit         = clamp(trainer->debt_limit + rounded, 0, 100000); break;
+        case NumCreditScore:            trainer->credit_score       = clamp(trainer->credit_score + rounded, 0, 100000); break;
+        case NumRaceSlotID:             trainer->raceslotid           = modifier; break;
 
         //Error
         default: break;
@@ -350,24 +356,25 @@ int load_track_metadata(TrackMetaData *meta, int i)
     if (fgets(meta[i].name, sizeof(meta[i].name), fp) == NULL)
     {
         fclose(fp);
-        return 131;
+        return LOAD_ERR_NAME;
     }
     meta[i].name[strcspn(meta[i].name, "\r\n")] = '\0';
 
     // 2. Next 10 integers before scheduled_turn[3] (includes entered)
-    int scan = fscanf(fp, " %d %d %d %d %d %d %d %d %d %d",
+    int scan = fscanf(fp, " %d %d %d %d %d %d %d %d %d %d %d",
                       &meta[i].id,
                       &meta[i].length,
                       &meta[i].ground,
                       &meta[i].prestige,
                       &meta[i].stamina_check,
                       &meta[i].power_check,
+                      &meta[i].guts_check,
                       &meta[i].fan_requirement,
                       &meta[i].fan_reward,
                       &meta[i].race_requirement,
                       &meta[i].entered);
 
-    if (scan != 10)
+    if (scan != 11)
     {
         fclose(fp);
         return LOAD_ERR_INT;
@@ -436,7 +443,133 @@ static void sort_metadata(GameData *gamedata)
                 }
             }
             // If the sort fails, it's probably full
-            if (!sorted) {printf("ERROR: Turn %d is full! %s not s into sorted_metadata\n", turn, track->name);}
+            if (!sorted) {printf("ERROR: Turn %d is full! %s not sorted into sorted_metadata\n", turn, track->name);}
         }
     }
 }
+/*
+void mapdata_compiler(GameData *gamedata)
+{
+
+    for (int i = 0; i < MAX_TRACKS; i++)
+    {
+        int result = load_track_mapdata(gamedata->trackmapdata, i);
+
+        if (DEBUG_MODE)
+        {
+        if (result == LOAD_ERR_NULL)      { printf("Error: TrackMapData is NULL!\n"); }
+        else if (result == LOAD_ERR_MISSING) { printf("Error: tracks/track.%d.map : missing!\n", i); }
+        else if (result == LOAD_ERR_){ printf("Error: tracks/track.%d.map : line 1 error!\n", i); }
+        else if (result == LOAD_SUCCESS)  { printf("Success: tracks/track.%d.map loaded.\n", i); }
+        }
+    }
+
+
+}
+
+int load_track_mapdata(TrackMapData *map, int i)
+{
+    typedef struct { // These are the instructions for making the track
+        int id;
+        int elevation[2][30]; // format for all of this is
+        int curve[2][30];
+        int left_width[2][30];
+        int right_width[2][30];
+    } TrackMapData;
+
+        if (meta == NULL || i < 0)
+    {
+        return LOAD_ERR_NULL;
+    }
+
+    char path[64];
+    snprintf(path, sizeof(path), "tracks/track.%d.meta", i);
+
+    FILE *fp = fopen(path, "r");
+    if (fp == NULL)
+    {
+        return LOAD_ERR_MISSING;
+    }
+
+    // 1. Scan the id!
+    int scan = fscanf(fp, " %d",
+                      &mapdata[i].id);
+
+    if (scan != 1)
+    {
+        fclose(fp);
+        return LOAD_ERR_ID;
+    }
+
+    // 2. fscanf array of [2][30] AGGGH
+    for (int x = 0; t < 30; t++)
+    {
+        for (int y = 0; t < 2; t++)
+        {
+            if (fscanf(fp, " %d", &meta[i].scheduled_turn[t][r]) != 1)
+            {
+                fclose(fp);
+                return LOAD_ERR_ELEVATION;
+            }
+        }
+    }
+
+
+    fclose(fp);
+    return LOAD_SUCCESS;
+
+}
+
+static void sort_mapdata(GameData *gamedata)
+{
+    // So this checks all the tracks
+    for (int i = 0; i < MAX_TRACKS; i++)
+    {
+        // Creates a local pointer of the mapdata
+        TrackMapData *track = &gamedata->trackmapdata[i];
+
+        // If there's no data then skip
+        if (track->id == 0) continue;
+
+        // Each track has up to 3 scheduled turns, one a year
+        for (int s = 0; s < 3; s++)
+        {
+
+
+
+            // Data validation part
+
+
+            int turn = track->scheduled_turn[s];
+
+            // from index-1 to index-0 because c codes starts at 0
+            int t = turn - 1;
+            if (turn < 1 || turn > GAMELENGTH) continue; // If it's 0 or out of bounds, skips
+
+            int duplicate = 0; // duplicate 0s or out of bounds don't trigger so it's alright
+            for (int r = 0; r < RACES_PER_TURN; r++) {
+                if (gamedata->sorted_mapdata[t][r] == track) {
+                    duplicate = 1;
+                    break;
+                }
+            }
+            if (duplicate) continue; // skips if duplicate schedule found
+
+            // bruteforce find empty slot, it's only 10 slots done at startup so it's fine...
+            // 10*120+ tracks... c is fast, optimization KILLS
+            int sorted = 0; // Checker
+            for (int e = 0; e < RACES_PER_TURN; e++)
+            {
+                if (gamedata->sorted_mapdata[t][e] == NULL)
+                {
+                    gamedata->sorted_mapdata[t][e] = track;
+                    sorted = 1; // Says that they found an empty spot
+                    break;
+                }
+            }
+            // If the sort fails, it's probably full
+            if (!sorted) {printf("ERROR: Turn %d is full! %s not sorted into sorted_mapdata\n", turn, track->name);}
+        }
+    }
+}
+*/

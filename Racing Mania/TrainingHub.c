@@ -63,7 +63,7 @@ static int execute(MenuInputs *input, GameData *gamedata)
         case 6: return 1;
     }
 
-    return SceneTrainingHub;
+    return 02;
 }
 
 static void ttrain_racer(Racer *trainee, Trainer *trainer, Actions identifier, GameData *gamedata, MenuInputs *input)

@@ -8,6 +8,7 @@ typedef enum
     Rest,
     Infirmary,
     Recreation,
+    Finance,
     Racing,
     MainMenu,
 } CHOICES;
@@ -61,8 +62,9 @@ static void display (int min, int max, GameData *gamedata, MenuInputs *input)
     printf("2. Rest\n");
     printf("3. Infirmary\n");
     printf("4. Recreation\n");
-    printf("5. Race\n");
-    printf("6. Main Menu\n");
+    printf("5. Finance\n");
+    printf("6. Race\n");
+    printf("7. Main Menu\n");
 
     std_prompt("Integer", min, max);
 }

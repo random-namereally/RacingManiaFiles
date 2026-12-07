@@ -7,7 +7,7 @@
 #define MAX_ENERGY 1000
 #define MAX_MULT 10
 
-#define MAX_TRACKS 10 // should be 12 but currently 10
+#define MAX_TRACKS 30 // should be 12 but currently 10
 #define DEBUG_MODE 1 // set to 0 if you don't want debug prints
 
 #define LOAD_SUCCESS      0
@@ -19,6 +19,7 @@
 
 #define GAMELENGTH 72
 #define RACES_PER_TURN 10
+#define UNSET -1
 
 typedef enum { //This essentially is an enum for ease of understanding in how the goto_scene works.
     SceneStartMenu,
@@ -38,12 +39,8 @@ typedef enum { //This essentially is an enum for ease of understanding in how th
 
 typedef enum
 {
-  Entered,
-  NotEntered,
+  NotMandatory,
   Mandatory,
-  Blocked,
-  WasEntered,
-  Wasmandatory,
 } RaceEligibilityStatus;
 
 typedef enum
@@ -100,6 +97,8 @@ typedef enum
     NumDebt,
     NumDebtLimit,
     NumCreditScore,
+    NumRaceTurnID,
+    NumRaceSlotID,
 }Pass;
 
 // Start of input structs and enums
@@ -191,6 +190,7 @@ typedef struct
     int debt_limit;
     int credit_score;
 
+    int raceslotid;
  } Trainer;
 
 typedef struct {
@@ -233,7 +233,7 @@ typedef struct {
 
     typedef struct { // Data of each racer in a race
 
-        char* name[NAMESIZE];
+        char name[NAMESIZE];
         int strategy;
         int racepower;
         int raceguts;
@@ -300,6 +300,8 @@ typedef struct {
     Racer rival[50];
     TrackMetaData trackmetadata[MAX_TRACKS];
     TrackMetaData *sorted_metadata[GAMELENGTH][RACES_PER_TURN];
+    TrackMapData trackmapdata[MAX_TRACKS];
+    TrackMapData *sorted_mapdata[GAMELENGTH][RACES_PER_TURN];
     int rain_chance;
 } GameData; //All data that needs to be funneled out of the game.
 
@@ -333,6 +335,6 @@ void metadata_compiler(GameData *gamedata);
 // static void mapdata_compiler(GameData *gamedata);
 // static void sort_races(GameData *gamedata);
 int load_track_metadata(TrackMetaData *meta, int i);
-static void sort_metadata(GameData *gamedata);
+
 
 #endif
