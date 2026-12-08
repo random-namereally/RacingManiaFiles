@@ -13,7 +13,6 @@ int recreation_racer(Racer *trainee, Trainer *trainer, Pass stat_type){
         update_trainer_stat(trainer, NumCash, -RECREATION_COST_CASH);
         return 1;
     }else{
-        print_no_cash_energy();
         return 0;
     }
 }
