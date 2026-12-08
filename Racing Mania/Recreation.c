@@ -3,6 +3,7 @@
 
 int main_recreation(GameData *gamedata){
     make_recreation_choice(&gamedata->trainee, &gamedata->trainer);
+    getchar();
     return SceneActionHub;
 }
 
