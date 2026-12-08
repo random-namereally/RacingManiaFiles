@@ -1,16 +1,30 @@
 #include "GameHeaders.h"
+#include "events.h"
 
 void TurnTransition(GameData *gamedata)
 {
 increment_turn(&gamedata->date);
 
+//checks if it is winter and makes a roll for winter events if it is
+winter_events(GameData *gamedata);
+
+//checks if it is spring and makes a roll for winter events if it is
+spring_events(GameData *gamedata);
+
+//checks if it is summer and makes a roll for winter events if it is
+summer_events(GameData *gamedata);
+
+//cheks if it is fall and makes a roll for fall events if it is
+fall_events(GameData *gamedata);
+
+getchar();
 //run_events(GameData *gamedata) //TODO: make event structs
 
 //check if goal met
 
 return;
 }
-
+/*
 static void run_mandatory_events(GameData *gamedata)
 {
     // Does all eligible events
@@ -24,7 +38,7 @@ static void run_mandatory_events(GameData *gamedata)
         process_event(gamedata,i) // Processes event
     }
     */
-}
+/*}
 
 static void run_random_event(GameData *gamedata)
 {
@@ -43,13 +57,13 @@ static void run_random_event(GameData *gamedata)
     }
     */
 
-}
+/* }
 
 static void run_events(GameData *gamedata)
 {
     run_mandatory_events(gamedata);
     run_random_event(gamedata);
 }
-
+*/
 
 
