@@ -1,0 +1,123 @@
+#include "debthouse.h"
+#include "GameHeaders.h"
+
+int main_debthouse(GameData *gamedata){
+    make_debthouse_choice(&gamedata->trainer);
+    return SceneActionHub;
+}
+
+int debt_racer(Trainer *trainer, Pass stat_type, int loan){
+    if (trainer->debt > 0){
+        return 0;
+    }switch(loan){
+        case 1:
+            update_trainer_stat(trainer, NumCash, MICRO_CASH_GAIN);
+            update_trainer_stat(trainer, NumDebt, MICRO_DEBT_GAIN);
+            return 1;
+        case 2:
+            update_trainer_stat(trainer, NumCash, SMALL_CASH_GAIN);
+            update_trainer_stat(trainer, NumDebt, SMALL_DEBT_GAIN);
+            return 2;
+        case 3:
+            update_trainer_stat(trainer, NumCash, MEDIUM_CASH_GAIN);
+            update_trainer_stat(trainer, NumDebt, MEDIUM_DEBT_GAIN);
+            return 3;
+        case 4:
+            update_trainer_stat(trainer, NumCash, LARGE_CASH_GAIN);
+            update_trainer_stat(trainer, NumDebt, LARGE_DEBT_GAIN);
+            return 4;
+        case 5:
+            update_trainer_stat(trainer, NumCash, MASSIVE_CASH_GAIN);
+            update_trainer_stat(trainer, NumDebt, MASSIVE_DEBT_GAIN);
+            return 5;
+        default:
+            return 0;
+    }
+}
+
+int pay_off_debt(Trainer *trainer){
+    if(trainer->debt <= 0){
+        return 0;
+    }
+    if(trainer->cash < trainer->debt){
+        return 0;
+    }
+    int amount = trainer->debt;
+    update_trainer_stat(trainer, NumCash, -amount);
+    update_trainer_stat(trainer, NumDebt, -amount);
+        return 1;
+}
+
+void print_debthouse_choice(void){
+    printf("Debt House\n");
+    printf("1. Take out a micro loan\n");
+    printf("2. Take out a small loan\n");
+    printf("3. Take out a medium loan\n");
+    printf("4. Take out a big loan\n");
+    printf("5. Take out a massive loan\n");
+    printf("6. Pay Debt off fully\n");
+    printf("7. Leave Debt House\n");
+}
+
+void print_debt_not_paid_yet(void){
+    printf("Clear Debts first before taking out another loan \n");
+}
+
+void print_debt_cannot_be_paid_yet(void){
+    printf("Cannot pay off debt because you either have no debt or don't have enough cash\n");
+}
+
+void make_debthouse_choice(Trainer *trainer)
+{
+
+    char playerchoice = '0';
+
+    print_debthouse_choice();
+
+    while(1)
+        {
+        scanf(" %1c", &playerchoice);
+        getflush();
+        if(playerchoice == '1'){
+            if(debt_racer(trainer, NumDebt, 1)){
+                printf("+%d Cash, +%d Debt\n", MICRO_CASH_GAIN, MICRO_DEBT_GAIN);
+            }else{
+                print_debt_not_paid_yet();
+            }
+        }else if(playerchoice == '2'){
+            if(debt_racer(trainer, NumDebt, 2)){
+                printf("+%d Cash, +%d Debt\n", SMALL_CASH_GAIN, SMALL_DEBT_GAIN);
+            }else{
+                print_debt_not_paid_yet();
+            }
+        }else if(playerchoice == '3'){
+            if(debt_racer(trainer, NumDebt, 3)){
+                printf("+%d Cash, +%d Debt\n", MEDIUM_CASH_GAIN, MEDIUM_DEBT_GAIN);
+            }else{
+                print_debt_not_paid_yet();
+            }
+        }else if(playerchoice == '4'){
+            if(debt_racer(trainer, NumDebt, 4)){
+                printf("+%d Cash, +%d Debt\n", LARGE_CASH_GAIN, LARGE_DEBT_GAIN);
+            }else{
+                print_debt_not_paid_yet();
+            }
+        }else if(playerchoice == '5'){
+            if(debt_racer(trainer, NumDebt, 5)){
+                printf("+%d Cash, +%d Debt\n", MASSIVE_CASH_GAIN, MASSIVE_DEBT_GAIN);
+            }else{
+                print_debt_not_paid_yet();
+            }
+        }else if(playerchoice == '6'){
+            if(pay_off_debt(trainer)){
+                printf("Debt paid off fully\n");
+            }else{
+                print_debt_cannot_be_paid_yet();
+            }
+        }else if(playerchoice == '7'){
+            break;
+        }else{
+            printf("\nPlease enter a valid input \n");
+        }
+    }
+}
