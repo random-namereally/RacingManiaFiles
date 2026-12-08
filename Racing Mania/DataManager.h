@@ -6,6 +6,7 @@
 #define NAMESIZE 51
 #define MAX_ENERGY 1000
 #define MAX_MULT 10
+#define MAX_RIVALS 50
 
 #define MAX_TRACKS 30 // should be 12 but currently 10
 #define DEBUG_MODE 1 // set to 0 if you don't want debug prints
@@ -14,16 +15,6 @@
 
 #define LOAD_ERR_NULL       11
 #define LOAD_ERR_MISSING    12
-
-#define LOAD_ERR_NAME       231
-#define LOAD_ERR_INT        232
-#define LOAD_ERR_SCHED      233
-
-#define LOAD_ERR_ID         31
-#define LOAD_ERR_ELEVATION  321
-#define LOAD_ERR_CURVE      322
-#define LOAD_ERR_LEFT       323
-#define LOAD_ERR_RIGHT      324
 
 #define GAMELENGTH 72
 #define RACES_PER_TURN 10
@@ -89,7 +80,6 @@ typedef enum
     NumMediumAffinity,
     NumLongAffinity,
 
-    NumPopularity,
     NumFans,
 
     NumHasNightOwl,
@@ -177,7 +167,6 @@ typedef struct
     int medium_affinity;
     int long_affinity;
 
-    int popularity;
     int fans;
 
     int has_night_owl;
@@ -242,6 +231,7 @@ typedef struct {
     typedef struct { // Data of each racer in a race
 
         char name[NAMESIZE];
+        int popularity;
         int strategy;
         int racepower;
         int raceguts;
@@ -305,7 +295,7 @@ typedef struct {
     Racer trainee;
     Trainer trainer;
     Date date;
-    Racer rival[50];
+    Racer rival[MAX_RIVALS];
     TrackMetaData trackmetadata[MAX_TRACKS];
     TrackMetaData *sorted_metadata[GAMELENGTH][RACES_PER_TURN];
     TrackMapData trackmapdata[MAX_TRACKS];
@@ -341,7 +331,9 @@ int round_up(float input);
 // Compilers and sorters for racedata
 void metadata_compiler(GameData *gamedata);
 void mapdata_compiler(GameData *gamedata);
+void rival_compiler(GameData *gamedata);
 int load_track_metadata(TrackMetaData *meta, int i);
 int load_track_mapdata(TrackMapData *map, int i);
+int load_racer_rival(Racer *map, int i);
 
 #endif

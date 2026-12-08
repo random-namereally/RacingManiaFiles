@@ -42,7 +42,6 @@ void initialize_game(GameData *gamedata)
         .medium_affinity = 3,
         .long_affinity = 3,
 
-        .popularity = 0,
         .fans = 0,
 
         // Debuffs
@@ -177,7 +176,6 @@ void update_racer_stat(Racer *racer, Pass stat_type, float modifier)
         case NumLongAffinity:           racer->long_affinity        = clamp(racer->long_affinity + rounded, 1, 7);                  break;
 
         // Miscellaneous
-        case NumPopularity:             racer->popularity = clamp(racer->popularity + rounded, 0, 100);                             break;
         case NumFans:                   racer->fans = clamp(racer->fans + rounded, 0, 999999999);                                   break;
 
         // Debuffs
@@ -328,69 +326,36 @@ void metadata_compiler(GameData *gamedata)
         {
         if (result == LOAD_ERR_NULL)      { printf("Error: TrackMetaData is NULL!\n"); }
         else if (result == LOAD_ERR_MISSING) { printf("Error: tracks/track.%d.meta : missing!\n", i); }
-        else if (result == LOAD_ERR_NAME){ printf("Error: tracks/track.%d.meta : line 1 error!\n", i); }
-        else if (result == LOAD_ERR_INT){ printf("Error: tracks/track.%d.meta : line 2 error!\n", i);}
-        else if (result == LOAD_ERR_SCHED){ printf("Error: tracks/track.%d.meta : schedule error!\n", i); }
         else if (result == LOAD_SUCCESS)  { printf("Success: tracks/track.%d.meta loaded.\n", i); }
         }
-
-
     }
 }
 
 int load_track_metadata(TrackMetaData *meta, int i)
 {
-    if (meta == NULL || i < 0)
-    {
-        return LOAD_ERR_NULL;
-    }
+    if (meta == NULL || i < 0)  {   return LOAD_ERR_NULL;   }
 
     char path[64];
     snprintf(path, sizeof(path), "tracks/track.%d.meta", i);
 
     FILE *fp = fopen(path, "r");
-    if (fp == NULL)
-    {
-        return LOAD_ERR_MISSING;
-    }
+    if (fp == NULL) {   return LOAD_ERR_MISSING;    }
 
     // 1. Line 1: Race name (supports spaces)
-    if (fgets(meta[i].name, sizeof(meta[i].name), fp) == NULL)
-    {
-        fclose(fp);
-        return LOAD_ERR_NAME;
-    }
+    fgets(meta[i].name, sizeof(meta[i].name), fp);
+
     meta[i].name[strcspn(meta[i].name, "\r\n")] = '\0';
 
     // 2. Next 10 integers before scheduled_turn[3] (includes entered)
-    int scan = fscanf(fp, " %d %d %d %d %d %d %d %d %d %d %d",
-                      &meta[i].id,
-                      &meta[i].length,
-                      &meta[i].ground,
-                      &meta[i].prestige,
-                      &meta[i].stamina_check,
-                      &meta[i].power_check,
-                      &meta[i].guts_check,
-                      &meta[i].fan_requirement,
-                      &meta[i].fan_reward,
-                      &meta[i].race_requirement,
-                      &meta[i].entered);
-
-    if (scan != 11)
-    {
-        fclose(fp);
-        return LOAD_ERR_INT;
-    }
+    fscanf(fp, "%d %d %d %d %d %d %d %d %d %d %d",
+                &meta[i].id,                &meta[i].length,            &meta[i].ground,
+                &meta[i].prestige,          &meta[i].stamina_check,     &meta[i].power_check,
+                &meta[i].guts_check,        &meta[i].fan_requirement,   &meta[i].fan_reward,
+                &meta[i].race_requirement,  &meta[i].entered);
 
     // 3. Scheduled turn array of 3
     for (int t = 0; t < 3; t++)
-    {
-        if (fscanf(fp, "%d", &meta[i].scheduled_turn[t]) != 1)
-        {
-            fclose(fp);
-            return LOAD_ERR_SCHED;
-        }
-    }
+    {   fscanf(fp, "%d", &meta[i].scheduled_turn[t]);   }
 
     fclose(fp);
     return LOAD_SUCCESS;
@@ -461,11 +426,6 @@ void mapdata_compiler(GameData *gamedata)
         {
         if (result == LOAD_ERR_NULL)      { printf("Error: TrackMapData is NULL!\n"); }
         else if (result == LOAD_ERR_MISSING) { printf("Error: tracks/track.%d.map : missing!\n", i); }
-        else if (result == LOAD_ERR_ID){ printf("Error: tracks/track.%d.map : line 1 error!\n", i); }
-        else if (result == LOAD_ERR_ELEVATION){ printf("Error: tracks/track.%d.map : batch 1 error!\n", i); }\
-        else if (result == LOAD_ERR_CURVE){ printf("Error: tracks/track.%d.map : batch 2 error!\n", i); }
-        else if (result == LOAD_ERR_RIGHT){ printf("Error: tracks/track.%d.map : batch 3 error!\n", i); }
-        else if (result == LOAD_ERR_LEFT){ printf("Error: tracks/track.%d.map : batch 4 error!\n", i); }
         else if (result == LOAD_SUCCESS)  { printf("Success: tracks/track.%d.map loaded.\n", i); }
         }
     }
@@ -476,83 +436,37 @@ void mapdata_compiler(GameData *gamedata)
 int load_track_mapdata(TrackMapData *map, int i)
 {
 
-    if (map == NULL || i < 0)
-    {
-        return LOAD_ERR_NULL;
-    }
+    if (map == NULL || i < 0)   {   return LOAD_ERR_NULL;   }
 
     char path[64];
     snprintf(path, sizeof(path), "tracks/track.%d.map", i);
 
     FILE *fp = fopen(path, "r");
-    if (fp == NULL)
-    {
-        return LOAD_ERR_MISSING;
-    }
+    if (fp == NULL) {   return LOAD_ERR_MISSING;    }
 
     // 1. Scan the id!
-    int scan = fscanf(fp, " %d",
-                      &map[i].id);
-
-    if (scan != 1)
-    {
-        fclose(fp);
-        return LOAD_ERR_ID;
-    }
+    fscanf(fp, " %d", &map[i].id);
 
     // 2. all of these have the same format
     // the first element is the change relative to previous, the second is how many tracks it applies to.
 
     // a. elevation changes
     for (int x = 0; x < 30; x++)
-    {
-        if (fscanf(fp, " %d %d",
-                   &map[i].elevation[0][x],
-                   &map[i].elevation[1][x]) != 2)
-        {
-            fclose(fp);
-            return LOAD_ERR_ELEVATION;
-        }
-    }
+    {   fscanf(fp, " %d %d",  &map[i].elevation[0][x], &map[i].elevation[1][x]);    }
 
     // b. curve changes
     for (int x = 0; x < 30; x++)
-    {
-        if (fscanf(fp, " %d %d",
-                   &map[i].curve[0][x],
-                   &map[i].curve[1][x]) != 2)
-        {
-            fclose(fp);
-            return LOAD_ERR_CURVE;
-        }
-    }
+    {   fscanf(fp, " %d %d", &map[i].curve[0][x], &map[i].curve[1][x]);             }
 
     // c. width of track from center to left
 
     for (int x = 0; x < 30; x++)
-    {
-        if (fscanf(fp, " %d %d",
-                   &map[i].left_width[0][x],
-                   &map[i].left_width[1][x]) != 2)
-        {
-            fclose(fp);
-            return LOAD_ERR_LEFT;
-        }
-    }
+    {   fscanf(fp, " %d %d", &map[i].left_width[0][x], &map[i].left_width[1][x]);   }
 
     // d. width of track from center to right
 
     for (int x = 0; x < 30; x++)
-    {
-        if (fscanf(fp, " %d %d",
-                   &map[i].right_width[0][x],
-                   &map[i].right_width[1][x]) != 2)
-        {
-            fclose(fp);
-            return LOAD_ERR_RIGHT;
-        }
-    }
-
+    {   fscanf(fp, " %d %d", &map[i].right_width[0][x], &map[i].right_width[1][x]); }
 
     fclose(fp);
     return LOAD_SUCCESS;
@@ -575,3 +489,72 @@ static void match_data_id(GameData *gamedata)
     }
 }
 
+void rival_compiler(GameData *gamedata)
+{
+
+    for (int i = 0; i < MAX_TRACKS; i++)
+    {
+        int result = load_racer_rival(gamedata->rival, i);
+
+        if (DEBUG_MODE)
+        {
+        if (result == LOAD_ERR_NULL)            { printf("Error: TrackMetaData is NULL!\n"); }
+        else if (result == LOAD_ERR_MISSING)    { printf("Error: tracks/track.%d.meta : missing!\n", i); }
+        else if (result == LOAD_SUCCESS)        { printf("Success: tracks/track.%d.meta loaded.\n", i); }
+        }
+
+
+    }
+}
+
+int load_racer_rival(Racer *rival, int i)
+{
+    if (rival == NULL || i < 0)
+    {
+        return LOAD_ERR_NULL;
+    }
+
+    char path[64];
+    snprintf(path, sizeof(path), "rivals/rival.%d", i);
+
+    FILE *fp = fopen(path, "r");
+    if (fp == NULL) {   return LOAD_ERR_MISSING;    }
+
+    // 1. Line 1: Rival name (supports spaces)
+    fgets(rival[i].name, sizeof(rival[i].name), fp);
+
+    rival[i].name[strcspn(rival[i].name, "\r\n")] = '\0';
+
+    // 2. Main 6 integers
+    fscanf(fp, "%d %d %d %d %d %d",
+                &rival[i].mood,
+                &rival[i].speed,
+                &rival[i].stamina,
+                &rival[i].power,
+                &rival[i].guts,
+                &rival[i].wit);
+
+    // 3. Multipliers of the rivals
+    fscanf(fp, "%f %f %f %f %f",
+                &rival[i].speed_multiplier,
+                &rival[i].stamina_multiplier,
+                &rival[i].power_multiplier,
+                &rival[i].guts_multiplier,
+                &rival[i].wit_multiplier);
+
+        // 2. Main 6 integers
+    fscanf(fp, "%d %d %d %d %d %d %d %d %d %d",
+                &rival[i].frontrunner_affinity,
+                &rival[i].pacechaser_affinity,
+                &rival[i].latesurger_affinity,
+                &rival[i].endcloser_affinity,
+                &rival[i].dirt_affinity,
+                &rival[i].turf_affinity,
+                &rival[i].sprint_affinity,
+                &rival[i].mile_affinity,
+                &rival[i].medium_affinity,
+                &rival[i].long_affinity);
+
+    fclose(fp);
+    return LOAD_SUCCESS;
+}
