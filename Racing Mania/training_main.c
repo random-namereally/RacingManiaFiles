@@ -43,7 +43,9 @@ void make_training_choice(Racer *trainee, Trainer *trainer)
         {
         scanf(" %1c", &playerchoice);
         getflush();
-        if(playerchoice == '1'){
+        if(playerchoice >= '1' && playerchoice <= '5' && trainer->cash < TRAINING_COST_CASH){
+            printf("You dont have the cash to train \n");
+        }else if(playerchoice == '1'){
             if(train_racer(trainee, trainer, NumSpeed)){
                 printf("+%d Speed, -%d Energy, -%d Cash\n", TRAINING_GAIN_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }else{
