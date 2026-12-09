@@ -1,28 +1,51 @@
-#ifndef SAVEMANAGER_H
-#define SAVEMANAGER_H
+#ifndef SAVESYSTEM_H
+#define SAVESYSTEM_H
 
-/*
-SaveManager: plain-text save files (save1.txt, save2.txt, ...).
+#include "DataManager.h"
 
-#define SAVE_SLOTS   3
-#define SAVE_VERSION 1
+// Slot 0 is the autosave, slots 1..SAVE_SLOT_COUNT are manual slots.
+#define SAVE_SLOT_AUTO      0
+#define SAVE_SLOT_COUNT     3
+#define SAVE_FORMAT_VERSION 1
+#define SAVE_DIR            "saves"   // relative to the working directory, same as "tracks/"
 
-// 0 means success, anything else is an error
+// Return codes (kept away from LOAD_ERR_* = 11, 12)
 typedef enum
 {
-    SaveOk,
-    SaveErrBadSlot,     // slot not between 1 and SAVE_SLOTS
-    SaveErrOpen,        // could not create the file
-    SaveErrWrite,       // disk full / write failed
-    SaveErrNoFile,      // slot is empty
-    SaveErrVersion,     // save made by a different version
-    SaveErrCorrupt,     // bad line, bad value, or out of range data
+    SAVE_OK          = 0,
+    SAVE_ERR_ARGS    = 31, // bad slot, NULL pointer, or game data that is out of range
+    SAVE_ERR_IO      = 32, // could not create folder / write / rename
+    SAVE_ERR_MISSING = 33, // no save in that slot
+    SAVE_ERR_CORRUPT = 34, // checksum mismatch, truncated, missing or invalid field
+    SAVE_ERR_VERSION = 35, // save was made by a newer game version
 } SaveResult;
 
-int  save_game(const GameData *gamedata, int slot);  // returns SaveOk on success
-int  load_game(GameData *gamedata, int slot);        // gamedata is untouched unless SaveOk
-int  save_exists(int slot);                          // 1 if the slot has a file, else 0
-const char *save_result_message(int result);        // text you can print to the player
+// What a "Load Career" menu needs to show one slot
+typedef struct
+{
+    int  exists;                  // a file (or backup) is there
+    int  valid;                   // and it loaded cleanly
+    Date date;                    // fully filled in (strings included) when valid
+    char trainee_name[NAMESIZE];
+    char trainer_name[NAMESIZE];
+    int  cash;
+    int  fans;
+} SaveSummary;
 
-#endif // SAVEMANAGER_H
+// Writes gamedata to a slot. Safe against crashes mid-write (temp file + backup).
+int  save_game(const GameData *gamedata, int slot);
 
+// Loads a slot into gamedata. gamedata is only touched if the whole file is valid.
+// Internally calls initialize_game(), so tracks/pointers are rebuilt properly.
+int  load_game(GameData *gamedata, int slot);
+
+// Reads just enough of a slot to display it in a menu.
+int  get_save_summary(int slot, SaveSummary *out);
+
+// Deletes a slot (file, backup and temp file).
+int  delete_save(int slot);
+
+// Short human readable message for a SaveResult
+const char *save_error_text(int code);
+
+#endif
