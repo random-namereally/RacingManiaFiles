@@ -3,8 +3,9 @@
 int main ()
 {
     GameData gamedata;
+    RaceSimData racesimdata;
     rand_seed();
-    initialize_game(&gamedata);
+    initialize_game(&gamedata, &racesimdata);
 
 
   int current_scene = SceneStartMenu;

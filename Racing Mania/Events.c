@@ -24,7 +24,7 @@ void winter_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_BIG){
         printf("You buy your trainee new winter clothes \n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_BIG);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("+%d Mood, -%d Cash \n", GAIN_MOOD_BIG, LOSE_CASH_BIG);
         }else{
         printf("You try to buy your trainee new winter clothes but don't have enough cash\n");
@@ -70,7 +70,7 @@ void spring_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_BIG){
         printf("You buy your trainee new spring clothes \n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_BIG);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("+%d Mood, -%d Cash \n", GAIN_MOOD_BIG, LOSE_CASH_BIG);
         }else{
         printf("You try to buy your trainee new spring clothes but don't have enough cash\n");
@@ -82,7 +82,7 @@ void spring_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_BIG){
         printf("Your Trainee Loses a Bet in a Casino\n");
         update_racer_stat(trainee, NumMood, -LOSE_MOOD_BIG);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("-%d Mood, -%d Cash\n", LOSE_MOOD_BIG, LOSE_CASH_BIG);
         }else{
         printf("Your Trainee goes to a casino but lacks cash to bet\n");
@@ -111,7 +111,7 @@ void summer_events(GameData *gamedata){
         printf("The Trainee consumes cold treats\n");
         if(trainer->cash >= LOSE_CASH_SMALL){
         update_racer_stat(trainee, NumMood, GAIN_MOOD_SMALL);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_SMALL);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_SMALL);
         printf("+%d Mood, -%d Cash\n", GAIN_MOOD_SMALL, LOSE_CASH_SMALL);
         }else{
         printf("The Trainee craved cold treats but the cash was not there\n");
@@ -128,7 +128,7 @@ void summer_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_BIG){
         printf("You buy your trainee new summer clothes \n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_BIG);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("+%d Mood, -%d Cash \n", GAIN_MOOD_BIG, LOSE_CASH_BIG);
         }else{
         printf("You try to buy your trainee new summer clothes but don't have enough cash\n");
@@ -140,7 +140,7 @@ void summer_events(GameData *gamedata){
         printf("Your Trainee goes to the Beach \n");
         if(trainer->cash >= LOSE_CASH_BIG){
         update_racer_stat(trainee, NumMood, GAIN_MOOD_BIG);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("+%d Mood, -%d Cash\n", GAIN_MOOD_BIG, LOSE_CASH_BIG);
         }else{
         printf("The Trainee was midway through their beach get away planning but had to cancel due to lack of cash\n");
@@ -169,7 +169,7 @@ void fall_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_SMALL){
         printf("The Trainee consumes specialty fall treats\n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_SMALL);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_SMALL);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_SMALL);
         printf("+%d Mood -%d\n", GAIN_MOOD_SMALL, LOSE_CASH_SMALL);
         }else{
         printf("The Trainee tried buying fall treats but realized their wallet was empty\n");
@@ -181,7 +181,7 @@ void fall_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_SMALL){
         printf("Your trainee attends a party \n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_SMALL);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_SMALL);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_SMALL);
         printf("+%d Mood -%d\n", GAIN_MOOD_SMALL, LOSE_CASH_SMALL);
         }else{
         printf("The Trainee misses a party they were invited in due to lack of cash\n");
@@ -193,7 +193,7 @@ void fall_events(GameData *gamedata){
         if(trainer->cash >= LOSE_CASH_BIG){
         printf("You buy your trainee new fall clothes \n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_BIG);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("+%d Mood, -%d Cash \n", GAIN_MOOD_BIG, LOSE_CASH_BIG);
         }else{
         printf("You try to buy your trainee new fall clothes but don't have enough cash\n");
@@ -206,7 +206,7 @@ void fall_events(GameData *gamedata){
         printf("Your Trainee goes leaf peeping \n");
         update_racer_stat(trainee, NumMood, GAIN_MOOD_SMALL);
         update_racer_stat(trainee, NumGuts, GAIN_STAT_SMALL);
-        update_racer_stat(trainer, NumCash, -LOSE_CASH_BIG);
+        update_trainer_stat(trainer, NumCash, -LOSE_CASH_BIG);
         printf("+%d Mood, +%d Guts -%d Cash\n", GAIN_MOOD_SMALL, GAIN_STAT_SMALL, LOSE_CASH_BIG);
         }else{
         printf("the Trainee wanted to go leaf peeping but don't have enough cash\n");

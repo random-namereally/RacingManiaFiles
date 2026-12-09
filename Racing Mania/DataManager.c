@@ -4,9 +4,10 @@ static void sort_metadata(GameData *gamedata);
 static void match_data_id(GameData *gamedata);
 
 // Initializes all values needed for game startup (WIP)
-void initialize_game(GameData *gamedata)
+void initialize_game(GameData *gamedata, RaceSimData *racesimdata)
 {
     memset(gamedata, 0, sizeof(GameData));
+    memset(racesimdata, 0, sizeof(RaceSimData));
 
     gamedata->trainee = (Racer) // My hands bled without complex literals or whatever the tutorial said, this looks cleaner too
     {
@@ -42,6 +43,7 @@ void initialize_game(GameData *gamedata)
         .medium_affinity = 3,
         .long_affinity = 3,
 
+        .popularity = 0,
         .fans = 0,
 
         // Debuffs
@@ -89,6 +91,7 @@ void initialize_game(GameData *gamedata)
     metadata_compiler(gamedata);
     sort_metadata(gamedata);
     mapdata_compiler(gamedata);
+    rival_compiler(gamedata);
 }
 
 
@@ -176,6 +179,7 @@ void update_racer_stat(Racer *racer, Pass stat_type, float modifier)
         case NumLongAffinity:           racer->long_affinity        = clamp(racer->long_affinity + rounded, 1, 7);                  break;
 
         // Miscellaneous
+        case NumPopularity:             racer->popularity = clamp(racer->popularity + rounded, 0, 1000);                             break;
         case NumFans:                   racer->fans = clamp(racer->fans + rounded, 0, 999999999);                                   break;
 
         // Debuffs
@@ -451,22 +455,22 @@ int load_track_mapdata(TrackMapData *map, int i)
     // the first element is the change relative to previous, the second is how many tracks it applies to.
 
     // a. elevation changes
-    for (int x = 0; x < 30; x++)
-    {   fscanf(fp, " %d %d",  &map[i].elevation[0][x], &map[i].elevation[1][x]);    }
+    for (int x = 0; x < MAX_TRACK_CHANGES; x++)
+    {   fscanf(fp, " %d %d",  &map[i].elevation[x][0], &map[i].elevation[x][1]);    }
 
     // b. curve changes
-    for (int x = 0; x < 30; x++)
-    {   fscanf(fp, " %d %d", &map[i].curve[0][x], &map[i].curve[1][x]);             }
+    for (int x = 0; x < MAX_TRACK_CHANGES; x++)
+    {   fscanf(fp, " %d %d", &map[i].curve[x][0], &map[i].curve[x][1]);             }
 
     // c. width of track from center to left
 
-    for (int x = 0; x < 30; x++)
-    {   fscanf(fp, " %d %d", &map[i].left_width[0][x], &map[i].left_width[1][x]);   }
+    for (int x = 0; x < MAX_TRACK_CHANGES; x++)
+    {   fscanf(fp, " %d %d", &map[i].left_width[x][0], &map[i].left_width[x][1]);   }
 
     // d. width of track from center to right
 
-    for (int x = 0; x < 30; x++)
-    {   fscanf(fp, " %d %d", &map[i].right_width[0][x], &map[i].right_width[1][x]); }
+    for (int x = 0; x < MAX_TRACK_CHANGES; x++)
+    {   fscanf(fp, " %d %d", &map[i].right_width[x][0], &map[i].right_width[x][1]); }
 
     fclose(fp);
     return LOAD_SUCCESS;
@@ -492,18 +496,16 @@ static void match_data_id(GameData *gamedata)
 void rival_compiler(GameData *gamedata)
 {
 
-    for (int i = 0; i < MAX_TRACKS; i++)
+    for (int i = 0; i < MAX_RIVALS; i++)
     {
         int result = load_racer_rival(gamedata->rival, i);
 
         if (DEBUG_MODE)
         {
-        if (result == LOAD_ERR_NULL)            { printf("Error: TrackMetaData is NULL!\n"); }
-        else if (result == LOAD_ERR_MISSING)    { printf("Error: tracks/track.%d.meta : missing!\n", i); }
-        else if (result == LOAD_SUCCESS)        { printf("Success: tracks/track.%d.meta loaded.\n", i); }
+        if (result == LOAD_ERR_NULL)            { printf("Error: Rival is NULL!\n"); }
+        else if (result == LOAD_ERR_MISSING)    { printf("Error: rivals/rival.%d : missing!\n", i); }
+        else if (result == LOAD_SUCCESS)        { printf("Success: rivals/rival.%d loaded.\n", i); }
         }
-
-
     }
 }
 
@@ -525,16 +527,7 @@ int load_racer_rival(Racer *rival, int i)
 
     rival[i].name[strcspn(rival[i].name, "\r\n")] = '\0';
 
-    // 2. Main 6 integers
-    fscanf(fp, "%d %d %d %d %d %d",
-                &rival[i].mood,
-                &rival[i].speed,
-                &rival[i].stamina,
-                &rival[i].power,
-                &rival[i].guts,
-                &rival[i].wit);
-
-    // 3. Multipliers of the rivals
+    // 2. Multipliers of the rivals
     fscanf(fp, "%f %f %f %f %f",
                 &rival[i].speed_multiplier,
                 &rival[i].stamina_multiplier,
@@ -542,14 +535,16 @@ int load_racer_rival(Racer *rival, int i)
                 &rival[i].guts_multiplier,
                 &rival[i].wit_multiplier);
 
-        // 2. Main 6 integers
+        // 3. Main 6 integers
     fscanf(fp, "%d %d %d %d %d %d %d %d %d %d",
                 &rival[i].frontrunner_affinity,
                 &rival[i].pacechaser_affinity,
                 &rival[i].latesurger_affinity,
                 &rival[i].endcloser_affinity,
+
                 &rival[i].dirt_affinity,
                 &rival[i].turf_affinity,
+
                 &rival[i].sprint_affinity,
                 &rival[i].mile_affinity,
                 &rival[i].medium_affinity,

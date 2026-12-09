@@ -13,11 +13,64 @@
 
 #define LOAD_SUCCESS        0
 
+#define G1MULT    1.00f
+#define G2MULT    0.80f
+#define G3MULT    0.60f
+#define OPENMULT  0.40f
+
+#define G1RACE        1
+#define G2RACE        2
+#define G3RACE        3
+#define OPENRACE      0
+
 #define LOAD_ERR_NULL       11
 #define LOAD_ERR_MISSING    12
 
+#define MAX_TRACK_LENGTH 2500
+#define MAX_TRACK_CHANGES 30
+
 #define GAMELENGTH 72
 #define RACES_PER_TURN 10
+#define RACERS_PER_RACE 10
+#define RIVALS_PER_RACE (RACERS_PER_RACE-1)
+
+#define BASE_FR_SPEED    850.0f
+#define BASE_FR_STAMINA  600.0f
+#define BASE_FR_POWER    400.0f
+#define BASE_FR_GUTS     300.0f
+#define BASE_FR_WIT      400.0f
+
+#define BASE_PC_SPEED    750.0f
+#define BASE_PC_STAMINA  500.0f
+#define BASE_PC_POWER    600.0f
+#define BASE_PC_GUTS     300.0f
+#define BASE_PC_WIT      400.0f
+
+#define BASE_LS_SPEED    750.0f
+#define BASE_LS_STAMINA  500.0f
+#define BASE_LS_POWER    700.0f
+#define BASE_LS_GUTS     300.0f
+#define BASE_LS_WIT      400.0f
+
+#define BASE_EC_SPEED    750.0f
+#define BASE_EC_STAMINA  500.0f
+#define BASE_EC_POWER    800.0f
+#define BASE_EC_GUTS     300.0f
+#define BASE_EC_WIT      400.0f
+
+#define TURF_SPEED_MULT    0.95f
+#define TURF_STAMINA_MULT  1.05f
+#define TURF_POWER_MULT    0.95f
+#define TURF_GUTS_MULT     1.00f
+#define TURF_WIT_MULT      1.00f
+
+#define DIRT_SPEED_MULT    1.05f
+#define DIRT_STAMINA_MULT  0.95f
+#define DIRT_POWER_MULT    1.05f
+#define DIRT_GUTS_MULT     1.00f
+#define DIRT_WIT_MULT      1.00f
+
+
 #define UNSET -1
 
 typedef enum { //This essentially is an enum for ease of understanding in how the goto_scene works.
@@ -80,6 +133,7 @@ typedef enum
     NumMediumAffinity,
     NumLongAffinity,
 
+    NumPopularity,
     NumFans,
 
     NumHasNightOwl,
@@ -126,6 +180,7 @@ typedef enum
         int choice;
         char name[NAMESIZE];
         int confirm;
+        int choices;
         InputType type;
         InputStatus status;
     } MenuInputs;
@@ -167,6 +222,7 @@ typedef struct
     int medium_affinity;
     int long_affinity;
 
+    int popularity;
     int fans;
 
     int has_night_owl;
@@ -206,10 +262,10 @@ typedef struct {
 
     typedef struct { // These are the instructions for making the track
         int id;
-        int elevation[30][2]; // format for all of this is
-        int curve[30][2];
-        int left_width[30][2];
-        int right_width[30][2];
+        int elevation[MAX_TRACK_CHANGES][2]; // format for all of this is
+        int curve[MAX_TRACK_CHANGES][2];
+        int left_width[MAX_TRACK_CHANGES][2];
+        int right_width[MAX_TRACK_CHANGES][2];
     } TrackMapData;
 
     typedef struct { // These are the data for each track which may be used outside of a race
@@ -250,6 +306,7 @@ typedef struct {
         float max_angle_change;
 
         float current_velocity;
+        float target_velocity;
         float max_velocity;
 
         float current_stamina;
@@ -275,17 +332,17 @@ typedef struct {
 
     typedef struct { // This is the track itself once loaded
         int id;
-        int elevation[2500]; // format for all of this is
-        int curve[2500];
-        int left_width[2500];
-        int right_width[2500];
+        float elevation[MAX_TRACK_LENGTH]; // format for all of this is
+        float curve[MAX_TRACK_LENGTH];
+        float left_width[MAX_TRACK_LENGTH];
+        float right_width[MAX_TRACK_LENGTH];
     } TrackSimData;
 
     typedef struct {
         RaceRacerData racer[20];
         TrackSimData tracksimdata;
-        int condition;
-    } RaceSimData; //Local to Races only
+        int slot;
+    } RaceSimData;
 
 // End of track and race data structs
 
@@ -299,7 +356,7 @@ typedef struct {
     TrackMetaData trackmetadata[MAX_TRACKS];
     TrackMetaData *sorted_metadata[GAMELENGTH][RACES_PER_TURN];
     TrackMapData trackmapdata[MAX_TRACKS];
-    TrackMapData *sorted_mapdata[GAMELENGTH][RACES_PER_TURN];
+    RaceSimData racesimdata;
     int rain_chance;
 } GameData; //All data that needs to be funneled out of the game.
 
@@ -312,7 +369,7 @@ typedef struct {
 // Function declarations
 
 // Game functions
-void initialize_game(GameData *gamedata); // God-initialize struct for anything needed to be initialized at the start of the game
+void initialize_game(GameData *gamedata, RaceSimData *racesimdata); // God-initialize struct for anything needed to be initialized at the start of the game
 void increment_turn(Date *date); // Increments turn by 1 and updates all date data
 
 // Stat updaters

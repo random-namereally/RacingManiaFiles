@@ -31,7 +31,7 @@ void print_debthouse_choice(void);
 
 void print_debt_not_paid_yet(void);
 
-void make_debthouse_choice(Racer *trainee);
+void make_debthouse_choice(Trainer *trainer);
 
 int pay_off_debt(Trainer *trainer);
 

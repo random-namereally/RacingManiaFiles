@@ -21,6 +21,7 @@ Deeper explanations can be inside the header itself. Thank you!
     #include <ctype.h>
     #include <stdbool.h>
     #include <direct.h>
+    #include <windows.h>
 
 // User-defined headers
 
