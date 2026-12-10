@@ -3,9 +3,9 @@
 
 #include "GameHeaders.h"
 
-#define TRAINING_COST_CASH 50
+#define TRAINING_COST_CASH 25
 
-#define TRAINING_COST_ENERGY 1
+#define TRAINING_COST_ENERGY 2
 
 #define TRAINING_GAIN_STAT 10
 
