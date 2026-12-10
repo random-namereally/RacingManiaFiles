@@ -1,5 +1,6 @@
 #include "recreation.h"
 #include "GameHeaders.h"
+#include "GenericFunctions.h"
 
 int main_recreation(GameData *gamedata){
     make_recreation_choice(&gamedata->trainee, &gamedata->trainer);
@@ -8,9 +9,9 @@ int main_recreation(GameData *gamedata){
 }
 
 int recreation_racer(Racer *trainee, Trainer *trainer, Pass stat_type){
-    if (trainee->current_energy > RECREATION_COST_ENERGY && trainer->cash > RECREATION_COST_CASH){
+    if (trainer->cash > RECREATION_COST_CASH){
         update_racer_stat(trainee, stat_type, RECREATION_GAIN_MOOD);
-        update_racer_stat(trainee, NumCurrentEnergy, -RECREATION_COST_ENERGY);
+        update_racer_stat(trainee, NumCurrentEnergy, RECREATION_GAIN_ENERGY);
         update_trainer_stat(trainer, NumCash, -RECREATION_COST_CASH);
         return 1;
     }else{
@@ -19,8 +20,7 @@ int recreation_racer(Racer *trainee, Trainer *trainer, Pass stat_type){
 }
 
 void print_recreation_choice(void){
-    clear_screen();
-    printf("Recreation Activities\n");
+    std_header("Recreation Activities");
     printf("1. Go to the Spa\n");
     printf("2. Visit a museum\n");
     printf("3. Play in an arcade\n");
@@ -30,7 +30,7 @@ void print_recreation_choice(void){
 }
 
 void print_no_cash_energy(void){
-    printf("Not Enough Cash or Energy\n");
+    printf("Not Enough Cash\n");
 }
 
 void make_recreation_choice(Racer *trainee, Trainer *trainer)
@@ -39,6 +39,7 @@ void make_recreation_choice(Racer *trainee, Trainer *trainer)
     char playerchoice = '0';
 
     print_recreation_choice();
+    std_prompt("Input", 1, 6);
 
     while(1)
         {
@@ -46,31 +47,31 @@ void make_recreation_choice(Racer *trainee, Trainer *trainer)
         getflush();
         if(playerchoice == '1'){
             if(recreation_racer(trainee, trainer, NumMood)){
-                printf("+%d Mood, -%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_COST_ENERGY, RECREATION_COST_CASH);
+                printf("+%d Mood, +%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_GAIN_ENERGY, RECREATION_COST_CASH);
             }else{
                 print_no_cash_energy();
             }
         }else if(playerchoice == '2'){
             if(recreation_racer(trainee, trainer, NumMood)){
-                printf("+%d Mood, -%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_COST_ENERGY, RECREATION_COST_CASH);
+                printf("+%d Mood, +%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_GAIN_ENERGY, RECREATION_COST_CASH);
             }else{
                 print_no_cash_energy();
             }
         }else if(playerchoice == '3'){
             if(recreation_racer(trainee, trainer, NumMood)){
-                printf("+%d Mood, -%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_COST_ENERGY, RECREATION_COST_CASH);
+                printf("+%d Mood, +%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_GAIN_ENERGY, RECREATION_COST_CASH);
             }else{
                 print_no_cash_energy();
             }
         }else if(playerchoice == '4'){
             if(recreation_racer(trainee, trainer, NumMood)){
-                printf("+%d Mood, -%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_COST_ENERGY, RECREATION_COST_CASH);
+                printf("+%d Mood, +%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_GAIN_ENERGY, RECREATION_COST_CASH);
             }else{
                 print_no_cash_energy();
             }
         }else if(playerchoice == '5'){
             if(recreation_racer(trainee, trainer, NumMood)){
-                printf("+%d Mood, -%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_COST_ENERGY, RECREATION_COST_CASH);
+                printf("+%d Mood, +%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_GAIN_ENERGY, RECREATION_COST_CASH);
             }else{
                 print_no_cash_energy();
             }
