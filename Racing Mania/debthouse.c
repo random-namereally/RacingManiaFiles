@@ -1,5 +1,6 @@
 #include "debthouse.h"
 #include "GameHeaders.h"
+#include "GenericFunctions.h"
 
 int main_debthouse(GameData *gamedata){
     clear_screen();
@@ -50,7 +51,7 @@ int pay_off_debt(Trainer *trainer){
 }
 
 void print_debthouse_choice(void){
-    printf("Debt House\n");
+    std_header("Debt House");
     printf("1. Take out a micro loan\n");
     printf("2. Take out a small loan\n");
     printf("3. Take out a medium loan\n");
@@ -74,6 +75,7 @@ void make_debthouse_choice(Trainer *trainer)
     char playerchoice = '0';
 
     print_debthouse_choice();
+    std_prompt("Input", 1, 7);
 
     while(1)
         {
