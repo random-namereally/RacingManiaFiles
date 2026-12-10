@@ -17,6 +17,9 @@ summer_events(gamedata);
 //cheks if it is fall and makes a roll for fall events if it is
 fall_events(gamedata);
 
+//checks if you have debt abd if yes, makes you either pay interest or increases debt further depending on trainer cash
+debt_events(GameData *gamedata);
+
 getchar();
 //run_events(GameData *gamedata) //TODO: make event structs
 
