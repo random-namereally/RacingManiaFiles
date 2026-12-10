@@ -20,6 +20,7 @@ int recreation_racer(Racer *trainee, Trainer *trainer, Pass stat_type){
 }
 
 void print_recreation_choice(void){
+    clear_screen();
     std_header("Recreation Activities");
     printf("1. Go to the Spa\n");
     printf("2. Visit a museum\n");
