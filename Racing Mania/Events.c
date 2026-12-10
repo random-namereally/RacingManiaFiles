@@ -7,9 +7,10 @@
 void winter_events(GameData *gamedata){
     Racer *trainee = &gamedata->trainee;
     Trainer *trainer = &gamedata->trainer;
-        std_header("Seasonal Event");
     if(gamedata->date.season == WINTER){
     int eventroll = {rand() % 8 + 1};
+    clear_screen();
+    std_header("Seasonal Event");
     switch(eventroll){
     case 1:
         printf("Low temperatures causes your trainee to catch a cold \n");
@@ -72,8 +73,9 @@ void spring_events(GameData *gamedata){
     Racer *trainee = &gamedata->trainee;
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == SPRING){
-        std_header("Seasonal Event");
     int eventroll = {rand() % 8 + 1};
+    clear_screen();
+    std_header("Seasonal Event");
     switch(eventroll){
     case 1:
         printf("The Trainee studies racing tactics on their spare time\n");
@@ -146,8 +148,9 @@ void summer_events(GameData *gamedata){
     Racer *trainee = &gamedata->trainee;
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == SUMMER){
-        std_header("Seasonal Event");
     int eventroll = {rand() % 8 + 1};
+    clear_screen();
+    std_header("Seasonal Event");
     switch(eventroll){
     case 1:
         printf("The Trainee consumes cold treats\n");
@@ -218,8 +221,9 @@ void fall_events(GameData *gamedata){
     Racer *trainee = &gamedata->trainee;
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == FALL){
-        std_header("Seasonal Event");
     int eventroll = {rand() % 8 + 1};
+    clear_screen();
+    std_header("Seasonal Event");
     switch(eventroll){
     case 1:
         if(trainer->cash >= LOSE_CASH_SMALL){
