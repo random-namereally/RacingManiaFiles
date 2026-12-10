@@ -124,3 +124,20 @@ void make_debthouse_choice(Trainer *trainer)
         }
     }
 }
+
+void debt_events(GameData *gamedata){
+    Trainer *trainer = &gamedata->trainer;
+    if(trainer->debt > 0){
+        int debt_interest = trainer->debt * DEBT_INTEREST_RATE;
+        std_header("Debt Event");
+        if(trainer->cash >= debt_interest){
+            printf("You paid %d to the debthouse as interest on your debt \n");
+            update_trainer_stat(trainer, NumCash, -debt_interest);
+            printf("-%d Cash \n", debt_interest);
+        }else if(trainer->cash < debt_interest){
+            printf("You didnt have enough cash to pay the interest on your debt, your debt grows \n");
+            update_trainer_stat(trainer, NumDebt, debt_interest);
+            printf("+%d Debt \n", debt_interest);
+        }
+    }
+}
