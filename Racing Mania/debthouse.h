@@ -23,7 +23,7 @@
 
 #define MASSIVE_DEBT_GAIN 800
 
-#define DEBT_INTEREST_RATE 1.05
+#define DEBT_INTEREST_RATE 0.05
 
 int main_debthouse(GameData *gamedata);
 
