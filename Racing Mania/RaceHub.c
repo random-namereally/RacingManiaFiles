@@ -1,38 +1,75 @@
 #include "GameHeaders.h"
 
-#define VELOCITY_SCALE         0.025f
+#define VELOCITY_SCALE           0.025f
 
-#define STAMINA_SCALE          0.20f
+#define STAMINA_SCALE            0.20f
 
-#define ACCEL_SCALE            0.0005f
+#define ACCEL_SCALE              0.0005f
 
-#define ANGLE_SCALE            0.0005f
+#define ANGLE_SCALE              0.0005f
 
-#define EARLY_EFFICIENCY       0.10f
-#define EARLY_POSITIONING      0.05f
+#define EARLY_EFFICIENCY         0.10f
+#define EARLY_ACCEL              0.0008f
+#define EARLY_ANGLE              0.001f
 
-#define SPURT_EFFIENCY         0.002f
-#define SPURT_VELOCITY         0.0005f
-#define SPURT_MAX_VELOCITY     0.0006f
-#define SPURT_MAX_ACCEL        0.001f
+#define SPURT_EFFICIENCY         0.002f
+#define SPURT_VELOCITY           0.0005f
+#define SPURT_TARGET_VELOCITY    0.0006f
+#define SPURT_MAX_ACCEL          0.001f
 
-#define CHALLENGE_VELOCITY     0.0003f
-#define CHALLENGE_ACCEL        0.0008f
+#define CHALLENGE_VELOCITY       0.0003f
+#define CHALLENGE_ACCEL          0.0008f
 
-#define BASE_SPEED             20.0f
-#define BASE_STAMINA_COST      0.0f
+#define EFFICIENT_VELOCITY_SCALE 0.001f
+#define LATE_ROLL_SCALE          0.10f
+#define SEGMENT_ROLL_SCALE       0.10f
+#define CHALLENGE_ROLL_SCALE     0.10f
+#define RUSHED_ROLL_SCALE        0.10f
+
+#define LATE_CURE_SUCCESS        500
+#define SEGMENT_AWARE_SUCCESS    500
+#define CHALLENGE_AWARE_SUCCESS  500
+
+#define EXHAUSTION_POINT         15.0f
+#define EXHAUSTED_MULT           0.5f
+
+#define BASE_VELOCITY            20.0f
+#define BASE_STAMINA_COST        1.0f
+
+#define SEGMENT_EARLY            1
+#define SEGMENT_MIDDLE           2
+#define SEGMENT_SPURT            3
+
+#define EARLY_PROGRESS_MAX       0.15f
+#define MIDDLE_PROGRESS_MAX      0.65f
+
+#define EARLY_FR_MULT            1.20f
+#define MIDDLE_FR_MULT           1.00f
+#define SPURT_FR_MULT            0.90f
+
+#define EARLY_PC_MULT            1.05f
+#define MIDDLE_PC_MULT           1.05f
+#define SPURT_PC_MULT            0.90f
+
+#define EARLY_LS_MULT            0.85f
+#define MIDDLE_LS_MULT           0.95f
+#define SPURT_LS_MULT            1.15f
+
+#define EARLY_EC_MULT            0.65f
+#define MIDDLE_EC_MULT           0.95f
+#define SPURT_EC_MULT            1.25f
 
 typedef enum
 {
     RaceSelect,
+    RaceGoBack,
     RaceOverview,
     RaceConfigure,
     RaceRender,
     RaceSimulate,
     RaceAftermath,
     RaceActual,
-    RaceTurnDone,
-    RaceGoBack
+    RaceTurnDone
 } RaceHubState;
 
 typedef enum
@@ -139,18 +176,22 @@ static int race_actual(GameData *gamedata)
     int has_passed = 0;
     int ticks = 0;
 
+    clear_screen();
+
+    std_header(gamedata->sorted_metadata[turn][slot]->name);
 
     while (has_passed < total_racers && ticks < 6969)
     {
         has_passed += race_simulate(sim, meta);
         race_render(gamedata, meta);
-        Sleep(5);
+        int x = 5*(30/(has_passed+20));
+        Sleep(x);
         ticks++;
     }
 
     clear_screen();
-    std_header("Race Finished!");
 
+    std_header("Race Finished!");
     for (int rank = 1; rank <= RACERS_PER_RACE; rank++)
     {
         for (int i = 0; i < RACERS_PER_RACE; i++)
@@ -164,6 +205,7 @@ static int race_actual(GameData *gamedata)
     }
 
     std_prompt("to continue", 0, 0);
+    getflush();
 
     return RaceTurnDone;
 
@@ -173,123 +215,195 @@ static int race_simulate(RaceSimData *sim, TrackMetaData *meta)
 {
     // 1. check if race is over
     int finished = 0;
-    for (int i = 0; i < RACERS_PER_RACE; i++) {
-        if (sim->racer[i].final_rank > 0) finished++;
-    }
+    for (int i = 0; i < RACERS_PER_RACE; i++)
+    {   if (sim->racer[i].final_rank > 0) finished++; } // A final rank of over 0 means they've been ranked and are done
+
     if (finished >= RACERS_PER_RACE) return 0;
 
     // 2. find a racer
     int pick = rand() % RACERS_PER_RACE;
-    while (sim->racer[pick].final_rank > 0) {
-        pick = (pick + 1) % RACERS_PER_RACE;
-    }
+    while (sim->racer[pick].final_rank > 0)
+    {   pick = (pick + 1) % RACERS_PER_RACE; }// Pick a racer that is not done with the race
 
     // 3. load racer to use
-    RaceRacerData *racer = &sim->racer[pick];
+    RaceRacerData *racer = &sim->racer[pick]; // load said unfinished racer
 
     // 4. load relevant values
-    float current_velocity = racer->current_velocity;
-    float current_stamina  = racer->current_stamina;
-    float current_acceleration = racer->current_acceleration;
-    float max_velocity     = racer->max_velocity;
-    float max_acc_change   = racer->max_acc_change;
 
-    // 4. Find out which phase you are in and apply position mult
+    // minimum viable requirement to check if is_late is cured
+    float racewit                   = (float)racer->racewit;
+    float is_late                   = racer->is_late;
+
+    if (is_late) {if((rand()%1000)+(racewit*LATE_ROLL_SCALE)>=LATE_CURE_SUCCESS) is_late = 0; else return 0;}
+
+
+    float current_velocity              = racer->current_velocity;
+    float target_velocity               = racer->target_velocity;
+    float current_stamina               = racer->current_stamina;
+    float current_acceleration          = racer->current_acceleration;
+    float max_acc_change                = racer->max_acc_change;
+    float current_angle                 = racer->current_angle;
+    float max_angle_change              = racer->max_angle_change;
+    float efficient_velocity            = racer->efficient_velocity;
+    float early_efficiency_boost        = racer->early_efficiency_boost;
+    float early_max_acc_boost           = racer->early_max_acc_boost;
+    float early_max_angle_boost         = racer->early_max_angle_boost;
+    float spurt_penalty_reduction       = racer->spurt_penalty_reduction;
+    float spurt_velocity_boost          = racer->spurt_velocity_boost;
+    float spurt_target_velocity_boost   = racer->spurt_target_velocity_boost;
+    float spurt_max_acc_boost           = racer->spurt_max_acc_boost;
+    float challenge_velocity_boost      = racer->challenge_velocity_boost;
+    float challenge_acc_boost           = racer->challenge_acc_boost;
+    float exhaustion_penalty            = EXHAUSTED_MULT;
+    float is_rushed                     = racer->is_rushed;
+    float inefficiency                  = 1.0f;
+    float stamina_cost                  = 0.0f;
+
+
+
+    // 5.Check position and roll if racer is aware of their position
+
     float progress = racer->meters_ran / (float)meta->length;
-    float position_mult = 1.00f;
-    int track_position = 2;
+    float segment_mult = 1.0f;
+    int track_segment = 0;
 
-    if (progress <= 0.15f) track_position = 1;
-    if (progress >= 0.65f) track_position = 3;
+    // Check where the racer is in the track, which segment
+    if      (progress <= EARLY_PROGRESS_MAX)    {   track_segment = SEGMENT_EARLY;  }
+    else if (progress <= MIDDLE_PROGRESS_MAX)   {   track_segment = SEGMENT_MIDDLE; }
+    else                                        {   track_segment = SEGMENT_SPURT;  }
 
-    switch (racer->strategy)
+    int segment_aware = (rand()%1000)+(racewit*SEGMENT_ROLL_SCALE);
+    if (segment_aware>=SEGMENT_AWARE_SUCCESS)
     {
-    case FRSTRAT:
-        if (track_position == 1) position_mult = 1.20f;
-        if (track_position == 2) position_mult = 1.00f;
-        if (track_position == 3) position_mult = 0.90f;
-        break;
 
-    case PCSTRAT:
-        if (track_position == 1) position_mult = 1.05f;
-        if (track_position == 2) position_mult = 1.05f;
-        if (track_position == 3) position_mult = 0.90f;
-        break;
-
-    case LSSTRAT:
-        if (track_position == 1) position_mult = 0.85f;
-        if (track_position == 2) position_mult = 0.95f;
-        if (track_position == 3) position_mult = 1.15f;
-        break;
-
-    case ECSTRAT:
-        if (track_position == 1) position_mult = 0.65f;
-        if (track_position == 2) position_mult = 0.95f;
-        if (track_position == 3) position_mult = 1.25f;
-        break;
-
-    default:
-        position_mult = 1.00f;
-        break;
-    }
-
-    // apply position bonuses
-    float target_velocity = max_velocity * position_mult;
-    float stamina_cost = 1.0f;
-
-    if (track_position == 1) // Early
-    {
-        target_velocity += racer->early_power_boost;
-        stamina_cost    -= racer->early_stamina_cost;
-    }
-
-    if (track_position == 3)  // Spurt
-    {
-        target_velocity += racer->spurt_max_velocity_boost;
-        max_acc_change  += racer->spurt_max_acc_boost;
-        if (current_stamina < 10.0f)
+        // if aware then change segment mult depending on segment location
+        switch (racer->strategy)
         {
-            target_velocity += racer->spurt_penalty_reduction;
-        }
-    }
+        case FRSTRAT:
+            if (track_segment == SEGMENT_EARLY)  segment_mult = EARLY_FR_MULT;
+            if (track_segment == SEGMENT_MIDDLE) segment_mult = MIDDLE_FR_MULT;
+            if (track_segment == SEGMENT_SPURT)  segment_mult = SPURT_FR_MULT;
+            break;
 
-    // apply challenge boost
-    for (int j = 0; j < RACERS_PER_RACE; j++)
-    {
-        if (j == pick) continue;
+        case PCSTRAT:
+            if (track_segment == SEGMENT_EARLY)  segment_mult = EARLY_PC_MULT;
+            if (track_segment == SEGMENT_MIDDLE) segment_mult = MIDDLE_PC_MULT;
+            if (track_segment == SEGMENT_SPURT)  segment_mult = SPURT_PC_MULT;
+            break;
 
-        float gap = racer->meters_ran - sim->racer[j].meters_ran;
+        case LSSTRAT:
+            if (track_segment == SEGMENT_EARLY)  segment_mult = EARLY_LS_MULT;
+            if (track_segment == SEGMENT_MIDDLE) segment_mult = MIDDLE_LS_MULT;
+            if (track_segment == SEGMENT_SPURT)  segment_mult = SPURT_LS_MULT;
+            break;
 
-        if (gap > -10.0f && gap < 10.0f)
-        {
-            target_velocity += racer->challenge_velocity_boost;
-            max_acc_change  += racer->challenge_acc_boost;
+        case ECSTRAT:
+            if (track_segment == SEGMENT_EARLY)  segment_mult = EARLY_EC_MULT;
+            if (track_segment == SEGMENT_MIDDLE) segment_mult = MIDDLE_EC_MULT;
+            if (track_segment == SEGMENT_SPURT)  segment_mult = SPURT_EC_MULT;
             break;
         }
+
+        // update target_velocity for aware racer
+        target_velocity = efficient_velocity * segment_mult;
     }
 
-    if (current_stamina <= 0) {target_velocity *= 0.5f;}
+    // 6. Roll if racer is aware of their rivals
+    int j = 0, rivals_seen = 0;
+    int challenge_aware = (rand()%1000)+(racewit*CHALLENGE_ROLL_SCALE);
 
-    if (current_velocity < target_velocity)
-    {current_acceleration += max_acc_change; current_velocity += current_acceleration;}
+    if (challenge_aware>=CHALLENGE_AWARE_SUCCESS)
+    {
+        // Check if in challenge mode by looking at all racers and determining gap
+        while (rivals_seen < RACERS_PER_RACE)
+        {
+            j = (j + 1) % RACERS_PER_RACE;
+            rivals_seen++;
+            if (j == pick) continue;
 
-    if (current_velocity > target_velocity)
-    {current_acceleration += max_acc_change; current_velocity += current_acceleration;}
+            float gap = racer->meters_ran - sim->racer[j].meters_ran;
 
-    racer->meters_ran  += current_velocity * 0.1f;
-    racer->meters_left  = meta->length - racer->meters_ran;
+            // If close
+            if (gap > -10.0f && gap < 10.0f)
+            {
+                // Challenge boosts
+                current_velocity += racer->challenge_velocity_boost;
+                max_acc_change  += racer->challenge_acc_boost;
+
+                // Roll for rushed
+                is_rushed = (rand()%1000)+(racewit*RUSHED_ROLL_SCALE);
+
+                // Get out to prevent multiple boosts
+                rivals_seen = RACERS_PER_RACE;
+            }
+        }
+
+    }
+
+
+    // 7. apply segment bonuses
+
+    if (track_segment == SEGMENT_EARLY)    {   stamina_cost    -= racer->early_efficiency_boost;   }
+    if (track_segment == SEGMENT_SPURT)
+    {
+        target_velocity += racer->spurt_target_velocity_boost;
+        max_acc_change  += racer->spurt_max_acc_boost;
+        if (current_stamina < EXHAUSTION_POINT) {   exhaustion_penalty += racer->spurt_penalty_reduction;  }
+    }
+
+
+    if (current_stamina <= EXHAUSTION_POINT) {target_velocity *= exhaustion_penalty;}
+
+    // phase 3
+    // fake stats such that low wit racers make mistakes in judgement
+    float angle_spread      = 0.40f * (1.0f         - fclamp(racewit/1000.0f, 0.0f, 1.0f));
+    float fake_angle        = current_angle         * (1.0f + ((((rand() % 1000) / 1000.0f) - 0.5f) * angle_spread));
+    float velocity_spread   = 0.40f * (1.0f         - fclamp(racewit/1000.0f, 0.0f, 1.0f));
+    float fake_velocity     = current_velocity  * (1.0f + ((((rand() % 1000) / 1000.0f) - 0.5f) * velocity_spread));
+
+    // Check angle and act accordingly to keep it near 0
+    if (fake_angle < 0)
+    {current_angle += fclamp(max_angle_change, 0, fake_angle);}
+    if (fake_angle > 0)
+    {current_angle -= fclamp(max_angle_change, 0, fake_angle);}
+
+    if (current_angle > 90) current_angle=90; // above 90 degrees they start moving backwards
+    if (current_angle < -90)current_angle=-90; // below -90 degrees they start moving backwards
+
+    float angle_efficiency = (90.0f - fabsf(current_angle)) / 90.0f; // running parallel to the track is the most efficient
+
+    // Check velocity and act accordingly to keep it near target velocity
+    if (fake_velocity < target_velocity)
+    {current_acceleration += max_acc_change; current_velocity += fclamp(current_acceleration, 0, fake_velocity);}
+    if (fake_velocity > target_velocity)
+    {current_acceleration -= max_acc_change; current_velocity += fclamp(current_acceleration, 0, fake_velocity);}
+    if (current_velocity<=(target_velocity*0.10f)) current_velocity=(target_velocity*0.10f);
+
+    if (efficient_velocity==0.0f) efficient_velocity += 1.0f;
+    inefficiency += (current_velocity/efficient_velocity);
+    stamina_cost = BASE_STAMINA_COST*current_velocity*inefficiency;
+
+    float meter_change = current_velocity * angle_efficiency;
+    if (meter_change<0.0f) meter_change = 0.0f;
 
     current_stamina -= stamina_cost;
     if (current_stamina < 0) current_stamina = 0;
 
-    racer->current_velocity = current_velocity;
-    racer->current_stamina  = current_stamina;
-    racer->current_acceleration  = current_acceleration;
+    racer->meters_ran  += meter_change;
+    racer->meters_left  = meta->length - racer->meters_ran;
 
 
+    // phase 4
+    racer->current_velocity     = current_velocity;
+    racer->current_stamina      = current_stamina;
+    racer->current_acceleration = current_acceleration;
+    racer->current_angle        = current_angle;
+    racer->target_velocity      = target_velocity;
+    racer->track_segment        = track_segment;
+    racer->is_late              = is_late;
+    racer->is_rushed            = is_rushed;
 
-
-    // check if won
+    // phase 5
     if (racer->meters_ran >= meta->length) {racer->final_rank = finished + 1;   return 1; }
 
     return 0;
@@ -298,7 +412,6 @@ static int race_simulate(RaceSimData *sim, TrackMetaData *meta)
 static void race_render(GameData *gamedata, TrackMetaData *meta)
 {
     RaceSimData *sim = &gamedata->racesimdata;
-    clear_screen();
 
     // 1. Sort distance
     int order[RACERS_PER_RACE];
@@ -307,8 +420,6 @@ static void race_render(GameData *gamedata, TrackMetaData *meta)
         order[i] = i;
     }
 
-
-    order[RACERS_PER_RACE];
     for (int i = 0; i < RACERS_PER_RACE; i++)
     {
         int position = i;
@@ -322,21 +433,30 @@ static void race_render(GameData *gamedata, TrackMetaData *meta)
         order[position] = i;
     }
 
-    printf("\n\n");
-
     // 2. Print
+
+    printf("\033[4;1H");
+
     for (int rank = 0; rank < RACERS_PER_RACE; rank++)
     {
-        RaceRacerData *r = &sim->racer[order[rank]];
+        RaceRacerData *racer = &sim->racer[order[rank]];
 
-        printf("%d.  %s\t\t", rank + 1, r->name);
+        printf("\033[2K");
 
-        if (r->meters_ran >= meta->length)
-        {
-            printf("DONE\n\n");
-        } else {
-            printf("%.0fm\n\n", r->meters_ran);
-        }
+        printf("%-2d. %-20s", rank + 1, racer->name);
+
+        if (racer->meters_ran >= meta->length)
+            printf("%6sFINISHED  ", "");
+        else
+            printf("%10.0fm   ", racer->meters_ran, "");
+
+        if (&sim->racer[order[rank]].final_rank == 1) printf("1st place");
+        if (&sim->racer[order[rank]].final_rank == 2) printf("2nd place");
+        if (&sim->racer[order[rank]].final_rank == 3) printf("3rd place");
+        if (&sim->racer[order[rank]].final_rank == 4) printf("4th place");
+        if (&sim->racer[order[rank]].final_rank == 5) printf("5th place");
+
+        printf("\n");
     }
 }
 
@@ -362,14 +482,16 @@ static void draw_race_select(int min, int viewable, GameData *gamedata, MenuInpu
 
     printf("%d. Go back\n", GoBack);
 
+    printf("\n%s\n", LINE70);
+
     std_prompt("Selection", 1, viewable + 1);
 }
 
 static int execute_race_select(MenuInputs *input, GameData *gamedata, int viewable, int turn, int *slot)
 {
-    int GoBack = viewable + 1;
+    int GoBack = viewable;
 
-    if (input->choice <= viewable)      {*slot = input->choice - 1;return RaceOverview;}
+    if (input->choice < viewable)      {*slot = input->choice - 1;return RaceOverview;}
     if (input->choice == GoBack)        {return RaceGoBack;}
 
     printf("\n\n[Error: No code to execute. Check execute() or min and max?]");
@@ -427,6 +549,8 @@ static void draw_race_overview(int turn, int slot, GameData *gamedata, MenuInput
     printf("\n");
     printf("2. go back");
 
+    printf("\n%s\n", LINE70);
+
     std_prompt("Selection", 1, 2);
 }
 static int execute_race_overview(MenuInputs *input, GameData *gamedata, int turn, int slot)
@@ -469,8 +593,8 @@ static int race_configure(GameData *gamedata, RaceSimData *racesimdata, int turn
     load_racesimdata(gamedata, racesimdata, turn, slot);
     load_racersimdata(gamedata, racesimdata, turn, slot);
 
-    draw_choose_strategy(0, 0, gamedata, &input);
-    std_get_int(1, 2, &input, gamedata, draw_bet_overview, std_status_msg);
+    draw_choose_strategy(1, 4, gamedata, &input);
+    std_get_int(1, 4, &input, gamedata, draw_bet_overview, std_status_msg);
     execute_race_overview(&input, gamedata, turn, slot);
 
     return RaceActual;
@@ -500,25 +624,27 @@ static void draw_choose_strategy(int min, int max, GameData *gamedata, MenuInput
 
     printf("Race: %s  (%dm, ground %d, prestige %d)\n\n",
            track->name, track->length, track->ground, track->prestige);
-/*
+
     printf("TRAINEE:\n");
-    printf("  %s\nSPD:    %d STA:    %d PWR:    %d GUT:    %d WIT:    %d\n", sim->racer[RACERS_PER_RACE].name, (int)(sim->racer[RACERS_PER_RACE].max_velocity / VELOCITY_SCALE), (int)(sim->racer[RACERS_PER_RACE].max_stamina / STAMINA_SCALE),
-           sim->racer[RACERS_PER_RACE].racepower, sim->racer[RACERS_PER_RACE].raceguts, sim->racer[RACERS_PER_RACE].racewit);
-*/
+    printf("  %s\nSPD: %-4d STA: %-4d PWR: %-4d GUT: %-4d WIT: %d\n", sim->racer[RIVALS_PER_RACE].name, sim->racer[RIVALS_PER_RACE].racespeed, sim->racer[RIVALS_PER_RACE].racestamina,
+           sim->racer[RIVALS_PER_RACE].racepower, sim->racer[RIVALS_PER_RACE].raceguts, sim->racer[RIVALS_PER_RACE].racewit);
+
     printf("\nRIVALS:\n");
     for (int c = 0; c < RIVALS_PER_RACE; c++)
     {
-        printf("  %s\nSPD:    %d STA:    %d PWR:    %d GUT:    %d WIT:    %d  %s\n", sim->racer[c].name, (int)(sim->racer[c].max_velocity / VELOCITY_SCALE), (int)(sim->racer[c].max_stamina / STAMINA_SCALE),
+        printf("  %s\nSPD: %-4d STA:  %-4d PWR: %-4d GUT: %-4d WIT: %d  %s\n\n", sim->racer[c].name, sim->racer[c].racespeed, sim->racer[c].racestamina,
                sim->racer[c].racepower, sim->racer[c].raceguts, sim->racer[c].racewit, strat_name(sim->racer[c].strategy));
     }
 
-    printf("\n--------------------------------------------------\n");
+    printf("\n%s\n", LINE70);
     printf("1. Front Runner\n");
     printf("2. Pace Chaser\n");
     printf("3. Late Surger\n");
     printf("4. End Closer\n");
 
-    std_prompt("Strategy", 1, 4);
+    printf("\n%s\n", LINE70);
+
+    std_prompt("Strategy", min, max);
 }
 
 static int execute_choose_strategy(MenuInputs *input, GameData *gamedata)
@@ -548,7 +674,7 @@ static void draw_bet_overview(int min, int max_choices, GameData *gamedata, Menu
     printf("Fan requirement: %d   (You have: %d)\n\n", track->fan_requirement, gamedata->trainee.fans);
 
     printf("Cash: %d   Debt: %d\n", trainer->cash, trainer->debt);
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
 
     printf("1. Go back\n");
 
@@ -560,11 +686,11 @@ static void draw_bet_overview(int min, int max_choices, GameData *gamedata, Menu
     if (max_choices >= 8)   { printf("7. Bet 2500\n"); }
 
     if (max_choices == 2) {
-        printf("\n[You're broke. No bet available — race for free.]\n");
+        printf("\n[You're broke]\n");
     }
 
     printf("%d. No bet\n", max_choices);
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
     std_prompt("Selection", 1, max_choices);
 }
 
@@ -597,8 +723,6 @@ static void load_racesimdata(GameData *gamedata, RaceSimData *racesimdata, int t
 
     map_to_sim(map->elevation,  sim->elevation,  meta->length); //2. load elevation
     map_to_sim(map->curve,      sim->curve,      meta->length); //3. load curve
-    map_to_sim(map->left_width, sim->left_width, meta->length); //4. load left
-    map_to_sim(map->right_width,sim->right_width,meta->length); //5. load right
 }
 
 static void map_to_sim (int input[MAX_TRACK_CHANGES][2], float output[MAX_TRACK_LENGTH], int track_length)
@@ -830,17 +954,23 @@ static void load_race_racerdata(Racer *racer, TrackMetaData *meta, RaceRacerData
 
     // 2. Copy racerstats to racestat versions
 
-    racerdata->racepower = racer->power;
-    racerdata->raceguts  = racer->guts;
     racerdata->racewit   = racer->wit;
 
-    // 3. track length
+    // Display only
+    racerdata->racespeed = racer->speed;
+    racerdata->racestamina = racer->stamina;
+    racerdata->racepower = racer->power;
+    racerdata->raceguts   = racer->guts;
+
+    // 3. track length and segment
     racerdata->meters_left = meta->length;
+    racerdata->track_segment = 1;
 
 
     // 4. Velocity
-    racerdata->max_velocity     = racer->speed * VELOCITY_SCALE;
-    racerdata->current_velocity = 0;
+
+    racerdata->efficient_velocity   = BASE_VELOCITY * racer->speed * EFFICIENT_VELOCITY_SCALE;
+    racerdata->target_velocity      = racerdata->efficient_velocity;
 
     // 6. Stamina
     racerdata->max_stamina      = racer->stamina * STAMINA_SCALE;
@@ -852,14 +982,15 @@ static void load_race_racerdata(Racer *racer, TrackMetaData *meta, RaceRacerData
 
     // 8. Boosts
      //a. early boosts, boosts in the early part of the race
-    racerdata->early_stamina_cost = racer->guts * EARLY_EFFICIENCY;
-    racerdata->early_power_boost  = racer->guts * EARLY_POSITIONING;
+    racerdata->early_efficiency_boost   = racer->guts * EARLY_EFFICIENCY;
+    racerdata->early_max_acc_boost      = racer->guts * EARLY_ACCEL;
+    racerdata->early_max_angle_boost    = racer->guts * EARLY_ANGLE;
 
      //b. spurt boosts, boosts in the final leg of the race
-    racerdata->spurt_penalty_reduction  = racer->guts * SPURT_EFFIENCY;
-    racerdata->spurt_velocity_boost     = racer->guts * SPURT_VELOCITY;
-    racerdata->spurt_max_velocity_boost = racer->guts * SPURT_MAX_VELOCITY;
-    racerdata->spurt_max_acc_boost      = racer->guts * SPURT_MAX_ACCEL;
+    racerdata->spurt_penalty_reduction      = racer->guts * SPURT_EFFICIENCY;
+    racerdata->spurt_velocity_boost         = racer->guts * SPURT_VELOCITY;
+    racerdata->spurt_target_velocity_boost  = racer->guts * SPURT_TARGET_VELOCITY;
+    racerdata->spurt_max_acc_boost          = racer->guts * SPURT_MAX_ACCEL;
 
      //c. challenge boosts, boosts to maintain or improve position
     racerdata->challenge_velocity_boost = racer->guts * CHALLENGE_VELOCITY;

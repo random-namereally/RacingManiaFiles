@@ -47,7 +47,7 @@ static void display(int min, int max, GameData *gamedata, MenuInputs *input)
     printf("4. Run for as long as possible (Guts)\n");
     printf("5. Maneuver around obstacles (Wit)\n");
     printf("6. Stop Training\n");
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
     std_prompt("selection", min, max);
 }
 
@@ -310,7 +310,7 @@ static void draw_result (const char *name, float primary_change, float secondary
     }
 
     printf("\n");
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
     std_prompt("to continue", 0, 0);
     getflush();
 
@@ -470,7 +470,7 @@ static void draw_fail_event(const char *name, Actions identifier, int fail_level
                 break;
         }
 
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
     std_prompt("to continue", 0, 0);
     getflush();
     }
@@ -483,7 +483,7 @@ static void display_fail_1(int min, int max, GameData *gamedata, MenuInputs *inp
     printf("%s had to go to the infirmary\ndue to the training incident.\n\n", gamedata->trainee.name);
     printf("1. Take it easy for now.\n");
     printf("2. We can go farther!.\n");
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
     std_prompt("Selection", min, max);
 }
 
@@ -494,6 +494,6 @@ static void display_fail_2(int min, int max, GameData *gamedata, MenuInputs *inp
     printf("%s collapsed and got admitted to the infirmary!!!\n\n", gamedata->trainee.name);
     printf("1. That was too far\n");
     printf("2. Stars aren't built without pressure!!!\n");
-    printf("--------------------------------------------------\n");
+    printf("%s\n", LINE70);
     std_prompt("Selection", min, max);
 }

@@ -289,53 +289,67 @@ typedef struct {
         char name[NAMESIZE];
         int popularity;
         int strategy;
+        int racewit; // used in wit checks
+        int track_segment;
+
+        // display only
+        int racespeed;
+        int racestamina;
         int racepower;
         int raceguts;
-        int racewit;
 
         float meters_ran;
         float meters_left;
-        float progress_percent;
         int final_rank;
-        int final_time;
+        int final_time; // final_time = tick * TICK_SCALE
 
-        float left_distance;
-        float right_distance;
+        // Steering data
 
-        float current_angle;
-        float max_angle_change;
+        float current_angle; // Angle best near 0 to be more efficient
+        float max_angle_change; // Determined by power
+        // while angle_change is determined by power, proccing change is determined by wit
+        // low wit means racer will veer off and have their 'meter_change' go down
+        // float meter_change = CurrVelocity*AngleEfficiency
+        // float angle_efficiency = (90.0f - fabsf(current_angle)) / 90.0f; //fabsf is abs for floats that aren't doubles
 
         float current_velocity;
-        float target_velocity;
-        float max_velocity;
+        float efficient_velocity; // EV = base_velocity * (speed* EFFICIENCT_VELOCITY_SCALE)
+        float target_velocity; // target velocity = EF * Segment_mult
+        // float base_veloctity = tracklength * BASE_VELOCITY_SCALE
+
+        // position_mult
+        // float inefficiency = (CV/EV + EEB)
+        // float stamina_cost = CV/Eff
+        // currentt_stamina - stamina_cost
+
+        float current_acceleration;
+        float max_acc_change; // determined by power
+        // while it is determined by power, proccing is determined by wit
 
         float current_stamina;
         float max_stamina;
 
-        float current_acceleration;
-        float max_acc_change;
+        // gut boosts
+        float early_efficiency_boost;
+        float early_max_acc_boost;
+        float early_max_angle_boost;
 
-        float early_stamina_cost;
-        float early_power_boost;
+        float spurt_penalty_reduction; // Reduces Exhaustion penalty if in spurt // float tired_penalty = 0.5f + spurt_penalty_reduction
+        float spurt_velocity_boost; // added after all calculations to give minimum speed
+        float spurt_target_velocity_boost; // allows them to be faster
+        float spurt_max_acc_boost; // allows them to rapidly gain speed faster
 
-        float spurt_penalty_reduction; //Reduces Exhaustion penalty if in spurt
-        float spurt_velocity_boost; //scales with speed
-        float spurt_max_velocity_boost; //scales with speed
-        float spurt_max_acc_boost; //scales with speed
-
-        float challenge_velocity_boost;
+        float challenge_velocity_boost; //
         float challenge_acc_boost;
 
-        int is_late;
-        int is_rushed;
+        int is_late; // start of every race, depending on wit, every tacer is hit with a check
+        int is_rushed; // if in challenge, depending on wit, racer is hit with a check
     } RaceRacerData;
 
     typedef struct { // This is the track itself once loaded
         int id;
         float elevation[MAX_TRACK_LENGTH]; // format for all of this is
         float curve[MAX_TRACK_LENGTH];
-        float left_width[MAX_TRACK_LENGTH];
-        float right_width[MAX_TRACK_LENGTH];
     } TrackSimData;
 
     typedef struct {
@@ -383,6 +397,7 @@ void reset_inputs(MenuInputs *inputs);
 int input_integer(int min, int max, int *input);
 int input_character(char *input);
 int clamp(int value, int low, int high);
+float fclamp(float value, float low, float high);
 int round_up(float input);
 
 // Compilers and sorters for racedata

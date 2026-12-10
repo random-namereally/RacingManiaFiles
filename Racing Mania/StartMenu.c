@@ -43,6 +43,8 @@ static void display(int min, int max, GameData *gamedata, MenuInputs *input)
     printf("5. Blackjack\n");
     printf("6. Quit Game                                   %s\n", GAME_VERSION);
 
+    printf("\n%s\n", LINE70);
+
     std_prompt("selection", min, max);
 }
 

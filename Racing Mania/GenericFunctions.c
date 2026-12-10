@@ -1,5 +1,6 @@
 #include "GameHeaders.h"
 
+
 // Nothing on the stdout or stdin on our way out
 // Also for pausing
 
@@ -68,9 +69,12 @@ void std_status_msg(int min, int max, int status)
 }
 
 void std_header(const char *header) {
-    printf("==================================================\n");
-    printf("                %s      \n", header);
-    printf("==================================================\n");
+    int width = 70;
+    int length = strlen(header);
+    int padding = (width - length) / 2;
+    printf("%s\n", EQUAL70);
+    printf("%*s%s%*s\n", padding, "", header, padding, "");
+    printf("%s\n", EQUAL70);
 }
 
 void std_prompt(const char *prompt, int min, int max) {
@@ -88,8 +92,9 @@ void std_overview(GameData *gamedata)
     /*printf("GOAL: (3 turns) Reach 100 speed\n");*/
     printf("SPD: %d    STA: %d    PWR: %d    GTS: %d   WIT: %d\n",
            gamedata->trainee.speed, gamedata->trainee.stamina, gamedata->trainee.power, gamedata->trainee.guts, gamedata->trainee.wit);
-    printf("--------------------------------------------------\n");
+    printf("\n");
 
 }
+
 
 

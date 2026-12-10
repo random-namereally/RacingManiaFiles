@@ -138,6 +138,12 @@ int clamp(int value, int low, int high)
                 high : value;  // If true return high, if not return initial value
     }
 
+float fclamp(float value, float low, float high)
+    { return value < low ? // Is value less than low?
+            low : value > high ? // If true return lowerbound, if not check if value higher than high
+                high : value;  // If true return high, if not return initial value
+    }
+
 void update_racer_stat(Racer *racer, Pass stat_type, float modifier)
 {
     int rounded = round_up(modifier);
@@ -460,16 +466,6 @@ int load_track_mapdata(TrackMapData *map, int i)
     // b. curve changes
     for (int x = 0; x < MAX_TRACK_CHANGES; x++)
     {   fscanf(fp, " %d %d", &map[i].curve[x][0], &map[i].curve[x][1]);             }
-
-    // c. width of track from center to left
-
-    for (int x = 0; x < MAX_TRACK_CHANGES; x++)
-    {   fscanf(fp, " %d %d", &map[i].left_width[x][0], &map[i].left_width[x][1]);   }
-
-    // d. width of track from center to right
-
-    for (int x = 0; x < MAX_TRACK_CHANGES; x++)
-    {   fscanf(fp, " %d %d", &map[i].right_width[x][0], &map[i].right_width[x][1]); }
 
     fclose(fp);
     return LOAD_SUCCESS;

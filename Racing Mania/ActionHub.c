@@ -67,5 +67,7 @@ static void display (int min, int max, GameData *gamedata, MenuInputs *input)
     printf("6. Race\n");
     printf("7. Main Menu\n");
 
+    printf("\n%s\n", LINE70);
+
     std_prompt("Integer", min, max);
 }

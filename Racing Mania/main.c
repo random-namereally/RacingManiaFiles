@@ -17,7 +17,7 @@ int main ()
     case SceneStartCareer:          current_scene = main_start_career_menu  (&gamedata); break;
     //case SceneLoadCareer:         current_scene = main_load_career_menu   (&gamedata); break;
     //case SceneViewLeaderboard:    current_scene = main_leaderboard_menu   (&gamedata); break;
-    case SceneDebug:                current_scene = main_debug_menu         (&gamedata); break;
+    //case SceneDebug:                current_scene = main_debug_menu         (&gamedata); break;
     case SceneBlackjack:            current_scene = main_blackjack          (&gamedata); break;
     case SceneError:                exit(1);                                             break;
     case SceneExitGame:             clear_screen(); printf("Thanks for playing!\n Press Enter to Quit\n"); getchar(); exit(0); break;
