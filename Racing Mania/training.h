@@ -11,7 +11,7 @@
 
 #define TRAINING_LOSE_STAT 10
 
-#define TRAINING_lOSE_MOOD 1
+#define TRAINING_LOSE_MOOD 1
 
 int main_training(GameData *gamedata);
 
