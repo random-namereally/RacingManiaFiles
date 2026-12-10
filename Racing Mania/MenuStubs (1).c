@@ -1,39 +1,53 @@
 #include "GameHeaders.h"
+#include "SaveManager.h"
+#include "Scoring.h"
+#include <stdio.h>
 
-// check this code
+static int simple_back_menu(const char *title) {
+    MenuInputs inputs;
+    reset_inputs(&inputs);
 
+    while (1) {
+        clear_screen();
+        std_header(title);
+        printf("  +----------------------------------------------------------------------------------+\n");
+        printf("  |  [1] Back to Main Menu                                                             |\n");
+        printf("  +----------------------------------------------------------------------------------+\n\n");
 
-// Shared screen: prints a title and waits until the user picks "1"
-static int simple_back_menu(const char *title)
-{
-    int choice = 0, status;
-
-    do
-    {
-        printf("\033[2J\033[H");
-        printf("==================================================\n");
-        printf("                %s\n", title);
-        printf("==================================================\n");
-        printf("1. Back to main menu\n");
-        printf("--------------------------------------------------\n");
-        printf("Enter selection (1-1): ");
-
-        status = input_integer(1, 1, &choice);
-        if (status == IntEOF) return SceneStartMenu;
+        int choice = std_get_int("Menu Selection", 1, 1, &inputs);
+        if (inputs.status == IntEOF || choice == 1) {
+            return SceneStartMenu;
+        }
     }
-    while (status != IntValid);
-
-    return SceneStartMenu;
 }
 
-int main_debug_menu(GameData *gamedata)
-{
-    (void)gamedata;                 // unused for now
-    return simple_back_menu("DEBUG MENU");
-}
+int main_leaderboard_menu(GameData *gamedata) {
+    if (!gamedata) {
+        return simple_back_menu("HIGH SCORES");
+    }
 
-int main_leaderboard_menu(GameData *gamedata)
-{
-    (void)gamedata;                 // unused for now
-    return simple_back_menu("HIGH SCORES");
+    MenuInputs inputs;
+    reset_inputs(&inputs);
+    int total_score = calculate_score(gamedata, 0);
+
+    while (1) {
+        clear_screen();
+        std_header("HIGH SCORES & CAREER SCORE");
+        std_overview(gamedata);
+
+        printf("  +----------------------------------------------------------------------------------+\n");
+        printf("  | Current Career Score : %-10d                                          |\n", total_score);
+        printf("  | Trainee              : %-20s  Fans : %-10d       |\n",
+               (gamedata->trainee.name[0] != '\0') ? gamedata->trainee.name : "[NONE]",
+               gamedata->trainee.fans);
+        printf("  | Trainer Cash / Debt  : $%-8d / $%-8d                      |\n",
+               gamedata->trainer.cash, gamedata->trainer.debt);
+        printf("  +----------------------------------------------------------------------------------+\n");
+        printf("  [1] Back to Main Menu\n\n");
+
+        int choice = std_get_int("Menu Selection", 1, 1, &inputs);
+        if (inputs.status == IntEOF || choice == 1) {
+            return SceneStartMenu;
+        }
+    }
 }
