@@ -144,6 +144,7 @@ static int race_actual(GameData *gamedata)
     {
         has_passed += race_simulate(sim, meta);
         race_render(gamedata, meta);
+        Sleep(5);
         ticks++;
     }
 
@@ -162,9 +163,9 @@ static int race_actual(GameData *gamedata)
         }
     }
 
-    return RaceAftermath;
-
     std_prompt("to continue", 0, 0);
+
+    return RaceTurnDone;
 
 }
 
@@ -273,7 +274,7 @@ static int race_simulate(RaceSimData *sim, TrackMetaData *meta)
     {current_acceleration += max_acc_change; current_velocity += current_acceleration;}
 
     if (current_velocity > target_velocity)
-    {current_acceleration -= max_acc_change; current_velocity += current_acceleration;}
+    {current_acceleration += max_acc_change; current_velocity += current_acceleration;}
 
     racer->meters_ran  += current_velocity * 0.1f;
     racer->meters_left  = meta->length - racer->meters_ran;
@@ -337,30 +338,6 @@ static void race_render(GameData *gamedata, TrackMetaData *meta)
             printf("%.0fm\n\n", r->meters_ran);
         }
     }
-
-        int trainee_rank = sim->racer[RACERS_PER_RACE - 1].final_rank;
-    int fans = 0;
-
-    if (trainee_rank == 1)
-    {
-        fans = meta->fan_reward;
-        printf("\nYOU WON! +%d fans\n", fans);
-    }
-
-    else if (trainee_rank <= 5)
-    {
-        fans = meta->fan_reward / 2;
-        printf("\nPlaced %d. +%d fans\n", trainee_rank, fans);
-    }
-
-    else
-    {
-        printf("\nPlaced %d. No fans.\n", trainee_rank);
-    }
-
-   if (gamedata->trainee, NumFans, fans) {printf("let's get stronger\n\n");}
-
-    std_header(meta->name);
 }
 
 static void draw_race_select(int min, int viewable, GameData *gamedata, MenuInputs *input)
@@ -523,11 +500,11 @@ static void draw_choose_strategy(int min, int max, GameData *gamedata, MenuInput
 
     printf("Race: %s  (%dm, ground %d, prestige %d)\n\n",
            track->name, track->length, track->ground, track->prestige);
-
+/*
     printf("TRAINEE:\n");
     printf("  %s\nSPD:    %d STA:    %d PWR:    %d GUT:    %d WIT:    %d\n", sim->racer[RACERS_PER_RACE].name, (int)(sim->racer[RACERS_PER_RACE].max_velocity / VELOCITY_SCALE), (int)(sim->racer[RACERS_PER_RACE].max_stamina / STAMINA_SCALE),
            sim->racer[RACERS_PER_RACE].racepower, sim->racer[RACERS_PER_RACE].raceguts, sim->racer[RACERS_PER_RACE].racewit);
-
+*/
     printf("\nRIVALS:\n");
     for (int c = 0; c < RIVALS_PER_RACE; c++)
     {

@@ -228,7 +228,6 @@ void update_trainer_name(Trainer *trainer, const char *input)
 }
 
 
-// Technically not robust, but we will move to raylib anyway so who cares //floats crashes it but raylib vrochacho
 int input_integer(int min, int max, int *input)
 {
     int pass = scanf("%d", input);

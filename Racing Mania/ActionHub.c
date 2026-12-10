@@ -8,7 +8,7 @@ typedef enum
     Rest,
     Infirmary,
     Recreation,
-    Finance,
+    Debthouse,
     Racing,
     MainMenu,
 } CHOICES;
@@ -45,6 +45,7 @@ static int execute (int choice, GameData *gamedata)
         case Rest:   DoAction(gamedata, DoRest); return SceneActionHub;
         case Infirmary:  DoAction(gamedata, DoInfirmary); return SceneActionHub;
         case Recreation:  DoAction(gamedata, DoRecreation);return SceneActionHub;
+        case Debthouse:   DoAction(gamedata, DoDebtHouse);return SceneActionHub;
         case Racing:  DoAction(gamedata, DoRace);return SceneActionHub;
         case MainMenu:  return SceneStartMenu;
         default: printf("\n\n[Error: No code to execute. Check execute() or min and max?]");    return SceneError;

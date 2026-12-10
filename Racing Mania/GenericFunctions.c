@@ -83,10 +83,10 @@ void std_prompt(const char *prompt, int min, int max) {
 void std_overview(GameData *gamedata)
 {
     printf("Energy: %d/%d                   Turn %d    %s\n", gamedata->trainee.current_energy, gamedata->trainee.max_energy, gamedata->date.turn, gamedata->date.char_year);
-    printf("Mood: Unimplemented             %s %s %s\n\n", gamedata->date.char_biweek, gamedata->date.char_month, gamedata->date.char_season);
+    printf("                                %s %s %s\n\n", gamedata->date.char_biweek, gamedata->date.char_month, gamedata->date.char_season);
 
     /*printf("GOAL: (3 turns) Reach 100 speed\n");*/
-    printf("Spe: %d    Sta: %d    Pow: %d    Guts: %d   Wit: %d\n",
+    printf("SPD: %d    STA: %d    PWR: %d    GTS: %d   WIT: %d\n",
            gamedata->trainee.speed, gamedata->trainee.stamina, gamedata->trainee.power, gamedata->trainee.guts, gamedata->trainee.wit);
     printf("--------------------------------------------------\n");
 

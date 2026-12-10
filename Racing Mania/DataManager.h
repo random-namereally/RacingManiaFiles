@@ -6,17 +6,17 @@
 #define NAMESIZE 51
 #define MAX_ENERGY 1000
 #define MAX_MULT 10
-#define MAX_RIVALS 50
+#define MAX_RIVALS 20
 
-#define MAX_TRACKS 30 // should be 12 but currently 10
+#define MAX_TRACKS 25 // should be 12 but currently 10
 #define DEBUG_MODE 1 // set to 0 if you don't want debug prints
 
 #define LOAD_SUCCESS        0
 
-#define G1MULT    1.00f
-#define G2MULT    0.80f
-#define G3MULT    0.60f
-#define OPENMULT  0.40f
+#define G1MULT    0.50f
+#define G2MULT    0.40f
+#define G3MULT    0.30f
+#define OPENMULT  0.20f
 
 #define G1RACE        1
 #define G2RACE        2
@@ -30,7 +30,7 @@
 #define MAX_TRACK_CHANGES 30
 
 #define GAMELENGTH 72
-#define RACES_PER_TURN 10
+#define RACES_PER_TURN 3
 #define RACERS_PER_RACE 10
 #define RIVALS_PER_RACE (RACERS_PER_RACE-1)
 

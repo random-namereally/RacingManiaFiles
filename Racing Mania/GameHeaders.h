@@ -30,6 +30,8 @@ Deeper explanations can be inside the header itself. Thank you!
     #include "TurnManagers.h" // pre-turn and post-turn handler
     #include "blackjack.h" // Blackjack minigame
     #include "training.h" // Training module
+    #include "debthouse.h"
+    #include "recreation.h"
 
 // Menus
 int main_blackjack(GameData *gamedata);

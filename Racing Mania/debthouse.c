@@ -2,6 +2,7 @@
 #include "GameHeaders.h"
 
 int main_debthouse(GameData *gamedata){
+    clear_screen();
     make_debthouse_choice(&gamedata->trainer);
     return SceneActionHub;
 }

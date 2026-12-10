@@ -8,6 +8,7 @@ void winter_events(GameData *gamedata){
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == WINTER){
     int eventroll = {rand() % 5 + 1};
+    clear_screen();
     switch(eventroll){
     case 1:
         printf("Low temperatures causes your trainee to catch a cold \n");
@@ -55,6 +56,7 @@ void spring_events(GameData *gamedata){
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == SPRING){
     int eventroll = {rand() % 5 + 1};
+    clear_screen();
     switch(eventroll){
     case 1:
         printf("The Trainee studies racing tactics on their spare time\n");
@@ -106,6 +108,7 @@ void summer_events(GameData *gamedata){
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == SUMMER){
     int eventroll = {rand() % 5 + 1};
+    clear_screen();
     switch(eventroll){
     case 1:
         printf("The Trainee consumes cold treats\n");
@@ -164,6 +167,7 @@ void fall_events(GameData *gamedata){
     Trainer *trainer = &gamedata->trainer;
     if(gamedata->date.season == FALL){
     int eventroll = {rand() % 5 + 1};
+    clear_screen();
     switch(eventroll){
     case 1:
         if(trainer->cash >= LOSE_CASH_SMALL){

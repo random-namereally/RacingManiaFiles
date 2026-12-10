@@ -13,6 +13,7 @@ typedef enum
     DoTrain,
     DoRest,
     DoRecreation,
+    DoDebtHouse,
     DoInfirmary,
     DoRace,
 }   Actions;
