@@ -23,6 +23,8 @@
 
 #define MASSIVE_DEBT_GAIN 800
 
+#define DEBT_INTEREST_RATE 1.05
+
 int main_debthouse(GameData *gamedata);
 
 int debt_racer(Trainer *trainer, Pass stat_type, int loan);
@@ -36,5 +38,7 @@ void make_debthouse_choice(Trainer *trainer);
 int pay_off_debt(Trainer *trainer);
 
 void print_debt_cannot_be_paid_yet(void);
+
+void debt_events(GameData *gamedata);
 
 #endif
