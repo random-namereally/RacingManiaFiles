@@ -20,7 +20,7 @@ static void display (int min, int max, GameData *gamedata, MenuInputs *input);
 int main_action_hub_menu(GameData *gamedata)
 {
     //Initializes variables of the menu
-    int min = 1, max = 6;
+    int min = 1, max = 7;
 
     //Initializes variables used for input validation
     MenuInputs input;

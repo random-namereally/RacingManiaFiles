@@ -3,7 +3,7 @@
 #include "GenericFunctions.h"
 
 int main_recreation(GameData *gamedata){
-    int choice = make_recreation_choice(&gamedata->trainee, &gamedata->trainer);
+    int choice = make_recreation_choice(gamedata, &gamedata->trainee, &gamedata->trainer);
     return choice;
 }
 
@@ -25,7 +25,7 @@ void print_recreation_choice(void){
     printf("2. Visit a museum\n");
     printf("3. Play in an arcade\n");
     printf("4. Watch a movie on the cinema\n");
-    printf("5. Party on a club \n");
+    printf("5. Play blackjack \n");
     printf("6. Stop Recreation \n");
     printf("\n%s\n", LINE70);
 }
@@ -36,7 +36,7 @@ void print_no_cash_energy(void){
     getflush();
 }
 
-int make_recreation_choice(Racer *trainee, Trainer *trainer)
+int make_recreation_choice(GameData *gamedata, Racer *trainee, Trainer *trainer)
 {
 
     char playerchoice = '0';
@@ -75,13 +75,12 @@ int make_recreation_choice(Racer *trainee, Trainer *trainer)
             }else{
                 print_no_cash_energy(); continue;
             }
-        }else if(playerchoice == '5'){
-            if(recreation_racer(trainee, trainer, NumMood)){
-                printf("+%d Mood, +%d Energy, -%d Cash\n", RECREATION_GAIN_MOOD, RECREATION_GAIN_ENERGY, RECREATION_COST_CASH);
-            }else{
-                print_no_cash_energy(); continue;
-            }
-        }else if(playerchoice == '6'){
+        }else if(playerchoice == '5')
+        {
+            main_blackjack(gamedata);
+            return 0;
+        }
+        else if(playerchoice == '6'){
             return 1;
         }else{
             printf("\nPlease enter a valid input \n"); continue;

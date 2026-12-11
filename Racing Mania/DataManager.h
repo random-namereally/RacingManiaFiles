@@ -9,7 +9,7 @@
 #define MAX_RIVALS 20
 
 #define MAX_TRACKS 25 // should be 12 but currently 10
-#define DEBUG_MODE 1 // set to 0 if you don't want debug prints
+#define DEBUG_MODE 0 // set to 0 if you don't want debug prints
 
 #define LOAD_SUCCESS        0
 
@@ -41,6 +41,9 @@ typedef enum { //This essentially is an enum for ease of understanding in how th
     SceneError,
     SceneExitGame,
     SceneTemplate,
+    SceneManual,
+    SceneAbout,
+    SceneAboutUs,
 } GameState;
 
 typedef enum

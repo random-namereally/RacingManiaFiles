@@ -9,7 +9,7 @@
 
 1793685360 c:\users\youop\downloads\racing mania\gamelogic.h
 
-1796933359 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\main.c
+1796978025 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\main.c
 	"GameHeaders.h"
 
 1794326641 c:\users\youop\documents\github\racingmaniafiles\racing mania\gamelogic.h
@@ -53,12 +53,12 @@
 1796956895 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.c
 	"GameHeaders.h"
 
-1796968609 c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.h
+1796979165 c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.h
 
-1796949681 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\actionhub.c
+1796978269 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\actionhub.c
 	"GameHeaders.h"
 
-1796947009 c:\users\youop\documents\github\racingmaniafiles\racing mania\gameheaders.h
+1796977941 c:\users\youop\documents\github\racingmaniafiles\racing mania\gameheaders.h
 	"header_name.h"
 	<stdio.h>
 	<stdlib.h>
@@ -85,7 +85,7 @@
 1794368420 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\mainmenu.c
 	"GameHeaders.h"
 
-1796939356 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\startmenu.c
+1796976818 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\startmenu.c
 	"GameHeaders.h"
 
 1795268535 c:\users\youop\documents\github\racingmaniafiles\racing mania\startmenu.h
@@ -121,7 +121,7 @@
 
 1795268535 c:\users\youop\documents\github\racingmaniafiles\racing mania\generictemplate.h
 
-1796939105 c:\users\youop\documents\github\racingmaniafiles\racing mania\genericfunctions.h
+1796977941 c:\users\youop\documents\github\racingmaniafiles\racing mania\genericfunctions.h
 
 1795357425 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\datamanager.h
 
@@ -138,7 +138,7 @@
 1796946414 c:\users\youop\documents\github\racingmaniafiles\racing mania\training.h
 	"GameHeaders.h"
 
-1796939076 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\generictemplate.c
+1796976878 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\generictemplate.c
 	"GameHeaders.h"
 
 1795526834 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\postturnshandler.c
@@ -146,7 +146,7 @@
 
 1796858299 c:\users\youop\documents\github\racingmaniafiles\racing mania\turnmanagers.h
 
-1796946735 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\turntransitionmanager.c
+1796978771 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\turntransitionmanager.c
 	"GameHeaders.h"
 	"events.h"
 
@@ -162,7 +162,7 @@
 1796949859 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\traininghub.c
 	"GameHeaders.h"
 
-1796964430 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\racehub.c
+1796975838 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\racehub.c
 	"GameHeaders.h"
 
 1796946583 c:\users\youop\documents\github\racingmaniafiles\racing mania\events.h
@@ -172,12 +172,12 @@
 1796827383 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\menustubs (1).c
 	"GameHeaders.h"
 
-1796948705 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\recreation.c
+1796975933 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\recreation.c
 	"recreation.h"
 	"GameHeaders.h"
 	"GenericFunctions.h"
 
-1796947791 c:\users\youop\documents\github\racingmaniafiles\racing mania\recreation.h
+1796975909 c:\users\youop\documents\github\racingmaniafiles\racing mania\recreation.h
 	"GameHeaders.h"
 
 1796949005 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\debthouse.c
@@ -193,4 +193,10 @@
 	"DataManager.h"
 	"Events.h"
 	"GenericFunctions.h"
+
+1796978012 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\manual.c
+	"GameHeaders.h"
+
+1796978135 source:c:\users\youop\documents\github\racingmaniafiles\racing mania\aboutus.c
+	"GameHeaders.h"
 

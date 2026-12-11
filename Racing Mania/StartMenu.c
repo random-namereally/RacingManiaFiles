@@ -4,10 +4,8 @@ typedef enum
 {
     TEMP,
     StartCareer,
-    LoadCareer,
-    ViewLeaderboard,
-    Debug,
-    Blackjack,
+    Manual,
+    About,
     ExitGame,
     Error,
 } CHOICES;
@@ -17,7 +15,7 @@ static void display(int min, int max, GameData *gamedata, MenuInputs *input);
 
 int main_start_menu(GameData *gamedata)
 {
-    int min = 1, max = 6;
+    int min = 1, max = 4;
     MenuInputs input;
     reset_inputs(&input);
 
@@ -37,11 +35,9 @@ static void display(int min, int max, GameData *gamedata, MenuInputs *input)
 
 
     printf("1. Start New Career\n");
-    printf("2. Load Ongoing Career\n");
-    printf("3. View Leaderboard\n");
-    printf("4. Debug and options\n");
-    printf("5. Blackjack\n");
-    printf("6. Quit Game                                   %s\n", GAME_VERSION);
+    printf("2. How to Play\n");
+    printf("3. About Page\n");
+    printf("4. Quit Game                                   %s\n", GAME_VERSION);
 
     printf("\n%s\n", LINE70);
 
@@ -53,10 +49,8 @@ static int execute (int choice, GameData *gamedata)
     switch (choice)
     {
         case StartCareer:                                                                       return SceneStartCareer;
-        case LoadCareer:                                                                        return SceneLoadCareer;
-        case ViewLeaderboard:                                                                   return SceneViewLeaderboard;
-        case Debug:                                                                             return SceneDebug;
-        case Blackjack:                                                                         return SceneBlackjack;
+        case Manual:                                                                            return SceneManual;
+        case About:                                                                             return SceneAbout;
         case ExitGame:                                                                          return SceneExitGame;
         default: printf("\n\n[Error: No code to execute. Check execute() or min and max?]");    return SceneError;
     }

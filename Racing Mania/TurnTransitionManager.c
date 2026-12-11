@@ -25,6 +25,14 @@ getchar();
 
 //check if goal met
 
+int roll = (rand()%6+1);
+if (roll==1) printf("Tip: Credit where credit is due, take credit!");
+if (roll==2) printf("Tip: Racing is a better than training if you win!!!");
+if (roll==3) printf("Tip: Rest when below 50 energy if you're a coward!");
+if (roll==4) printf("Tip: The best stats are speed, stamina, and guts");
+if (roll==5) printf("Tip: Racer is late? Make them read with wit training!");
+if (roll==6) printf("Tip: Fortune favors the bold");
+
 return;
 }
 

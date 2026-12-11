@@ -1,6 +1,6 @@
 #include "GameHeaders.h"
 
-#define STAMINA_SCALE            50.0f
+#define STAMINA_SCALE            60.0f
 
 #define ACCEL_SCALE              0.0025f
 
@@ -512,7 +512,7 @@ static void race_render(GameData *gamedata, TrackMetaData *meta, int *chosen_rac
 
         printf("\033[2K");
 
-        printf("%-2d. %-20s", rank + 1, racer->name);
+        printf("%-2d. %-27s", rank + 1, racer->name);
 
                 float stamina = racer->current_stamina / racer->max_stamina;
 

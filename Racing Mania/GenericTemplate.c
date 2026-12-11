@@ -1,6 +1,5 @@
 #include "GameHeaders.h"
 
-
 // Defines corresponding name for inputs available for the userq
 typedef enum
 {

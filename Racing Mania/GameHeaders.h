@@ -43,12 +43,12 @@ int main_action_hub_menu(GameData *gamedata);
 
 int main_start_career_menu(GameData *gamedata);
 int main_load_career_menu(GameData *gamedata);
-int main_leaderboard_menu(GameData *gamedata);
-int main_debug_menu(GameData *gamedata);
 
 int main_start_menu(GameData *gamedata);
 
 int main_example_menu(GameData *gamedata);
+int main_about_us_menu(GameData *gamedata);
+int main_manual_menu(GameData *gamedata);
 
 
 

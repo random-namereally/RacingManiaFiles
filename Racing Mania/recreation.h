@@ -15,6 +15,6 @@ int main_recreation(GameData *gamedata);
 
 int recreation_racer(Racer *trainee, Trainer *trainer, Pass stat_type);
 
-int make_recreation_choice(Racer *trainee, Trainer *trainer);
+int make_recreation_choice(GameData *gamedata, Racer *trainee, Trainer *trainer);
 
 #endif
