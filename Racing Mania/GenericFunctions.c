@@ -74,7 +74,7 @@ void std_header(const char *header) {
     int padding = (width - length) / 2;
     printf("%s\n", EQUAL70);
     printf("%*s%s%*s\n", padding, "", header, padding, "");
-    printf("%s\n", EQUAL70);
+    printf("%s\n\n", EQUAL70);
 }
 
 void std_prompt(const char *prompt, int min, int max) {

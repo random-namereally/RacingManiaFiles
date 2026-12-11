@@ -16,11 +16,11 @@ void DoAction(GameData *gamedata, Actions action)
             break;
 
         case DoRecreation:
-            main_recreation(gamedata);
+            invalid = main_recreation(gamedata);
             break;
 
         case DoDebtHouse:
-            main_debthouse(gamedata);
+            invalid = main_debthouse(gamedata);
             break;
 
         case DoInfirmary:

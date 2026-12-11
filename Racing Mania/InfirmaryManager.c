@@ -39,6 +39,7 @@ int main_infirmary(GameData *gamedata)
     // Prompt confirmation
     getflush();
 
+    return 0;
 }
 
 static int is_ill(Racer *trainee)

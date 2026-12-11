@@ -64,6 +64,8 @@ static void display_menu(int min, int max, GameData *gamedata, MenuInputs *input
 
     printf("\n");
 
+    printf("\n%s\n", LINE70);
+
     std_prompt("Selection", min, max);
 }
 

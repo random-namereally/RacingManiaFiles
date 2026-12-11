@@ -63,7 +63,7 @@ static int execute(MenuInputs *input, GameData *gamedata)
         case 6: return 1;
     }
 
-    return 02;
+    return 0;
 }
 
 static void ttrain_racer(Racer *trainee, Trainer *trainer, Actions identifier, GameData *gamedata, MenuInputs *input)
@@ -374,13 +374,14 @@ static void draw_fail_event(const char *name, Actions identifier, int fail_level
             case 1:
 
                 printf("%s rests carefully.\n\n", name);
-                printf("-1 Mood   -5 Stat");
+                printf("-1 Mood   -5 Stat   +5 energy");
                 update_racer_stat(&gamedata->trainee, NumMood, -1);
                 update_racer_stat(&gamedata->trainee, main_type, main_penalty*0.2);
+                update_racer_stat(&gamedata->trainee, NumCurrentEnergy, 5);
 
-                if (roll <= 50)
+                if (roll <= 30)
                 {
-                    printf("Gained Practice Poor");
+                    printf("    Gained Practice Poor");
                     update_racer_stat(&gamedata->trainee, NumHasPracticePoor, 1);
                 }
                 printf("\n");
@@ -392,13 +393,20 @@ static void draw_fail_event(const char *name, Actions identifier, int fail_level
                     printf("%s got on their feet, ready to push forward!\n\n", name);
                     printf("+30 Energy\n");
                     update_racer_stat(&gamedata->trainee, NumCurrentEnergy, 30);
+                    if (gamedata->trainee.has_practice_poor)
+                    {
+                        printf("    Recovered from Practice Poor");
+                        update_racer_stat(&gamedata->trainee, NumHasPracticePoor, 0);
+                    }
+
                 }
                 else
                 {
                     printf("%s tried to get up but just embarrassed themselves\n\n", name);
-                    printf("-1 Mood   -10 Stat\n");
+                    printf("-1 Mood   -10 Stat    Gained Practice Poor\n");
                     update_racer_stat(&gamedata->trainee, NumMood, -1);
                     update_racer_stat(&gamedata->trainee, main_type, main_penalty*0.4);
+                    update_racer_stat(&gamedata->trainee, NumHasPracticePoor, 1);
                 }
                 break;
         }
@@ -422,11 +430,12 @@ static void draw_fail_event(const char *name, Actions identifier, int fail_level
                 if (minor_type >= 0) update_racer_stat(&gamedata->trainee, minor_type, minor_penalty);
                 update_racer_stat(&gamedata->trainee, NumCurrentEnergy, 5);
 
-                if (roll <= 50)
+                if (roll <= 40)
                 {
                     printf("%s rests demoralized.\n\n", name);
                     printf("-2 Mood   +5 Energy\n");
                     update_racer_stat(&gamedata->trainee, NumMood, -2);
+                    update_racer_stat(&gamedata->trainee, NumCurrentEnergy, 5);
                 }
                 else
                 {
@@ -434,6 +443,7 @@ static void draw_fail_event(const char *name, Actions identifier, int fail_level
                     printf("-3 Mood   +5 Energy   Gained Practice Poor\n");
                     update_racer_stat(&gamedata->trainee, NumMood, -3);
                     update_racer_stat(&gamedata->trainee, NumHasPracticePoor, 1);
+                    update_racer_stat(&gamedata->trainee, NumCurrentEnergy, 5);
                 }
                 break;
 
@@ -443,6 +453,11 @@ static void draw_fail_event(const char *name, Actions identifier, int fail_level
                     printf("%s shot back up like the sun in the morning!\n\n", name);
                     printf("+30 Energy\n");
                     update_racer_stat(&gamedata->trainee, NumCurrentEnergy, 30);
+                    if (gamedata->trainee.has_practice_poor)
+                    {
+                        printf("    Recovered from Practice Poor");
+                        update_racer_stat(&gamedata->trainee, NumHasPracticePoor, 0);
+                    }
                 }
 
                 else if (roll <= 75)
