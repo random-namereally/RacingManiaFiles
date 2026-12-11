@@ -16,7 +16,7 @@ int train_racer(Racer *trainee, Trainer *trainer, Pass stat_type){
     }else{
         update_racer_stat(trainee, stat_type, -TRAINING_LOSE_STAT);
         update_racer_stat(trainee, NumCurrentEnergy, -TRAINING_COST_ENERGY);
-        update_racer_stat(trainee, NumMood, -TRAINING_lOSE_MOOD);
+        update_racer_stat(trainee, NumMood, -TRAINING_LOSE_MOOD);
         update_trainer_stat(trainer, NumCash, -TRAINING_COST_CASH);
         return 0;
     }
@@ -49,31 +49,31 @@ void make_training_choice(Racer *trainee, Trainer *trainer)
             if(train_racer(trainee, trainer, NumSpeed)){
                 printf("+%d Speed, -%d Energy, -%d Cash\n", TRAINING_GAIN_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }else{
-                printf("-%d Mood, -%d Speed, -%d Energy, -%d Cash\n", TRAINING_lOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
+                printf("-%d Mood, -%d Speed, -%d Energy, -%d Cash\n", TRAINING_LOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }
         }else if(playerchoice == '2'){
             if(train_racer(trainee, trainer, NumStamina)){
                 printf("+%d Stamina, -%d Energy, -%d Cash\n", TRAINING_GAIN_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }else{
-                printf("-%d Mood, -%d Stamina, -%d Energy, -%d Cash\n", TRAINING_lOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
+                printf("-%d Mood, -%d Stamina, -%d Energy, -%d Cash\n", TRAINING_LOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }
         }else if(playerchoice == '3'){
             if(train_racer(trainee, trainer, NumPower)){
                 printf("+%d Power, -%d Energy, -%d Cash\n", TRAINING_GAIN_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }else{
-                printf("-%d Mood, -%d Power, -%d Energy, -%d Cash\n", TRAINING_lOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
+                printf("-%d Mood, -%d Power, -%d Energy, -%d Cash\n", TRAINING_LOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }
         }else if(playerchoice == '4'){
             if(train_racer(trainee, trainer, NumGuts)){
                 printf("+%d Guts, -%d Energy, -%d Cash\n", TRAINING_GAIN_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }else{
-                printf("-%d Mood, -%d Guts, -%d Energy, -%d Cash\n", TRAINING_lOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
+                printf("-%d Mood, -%d Guts, -%d Energy, -%d Cash\n", TRAINING_LOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }
         }else if(playerchoice == '5'){
             if(train_racer(trainee, trainer, NumWit)){
                 printf("+%d Wits, -%d Energy, -%d Cash\n", TRAINING_GAIN_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }else{
-                printf("-%d Mood, -%d Wits, -%d Energy, -%d Cash\n", TRAINING_lOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
+                printf("-%d Mood, -%d Wits, -%d Energy, -%d Cash\n", TRAINING_LOSE_MOOD, TRAINING_LOSE_STAT, TRAINING_COST_ENERGY, TRAINING_COST_CASH);
             }
         }else if(playerchoice == '6'){
             break;

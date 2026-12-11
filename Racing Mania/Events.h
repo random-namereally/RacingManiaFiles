@@ -31,7 +31,7 @@
 
 #define GAIN_ENERGY_SMALL 2
 
-#deine LOSE_ENERGY_SMALL 2
+#define LOSE_ENERGY_SMALL 2
 
 #define WINTER 1
 

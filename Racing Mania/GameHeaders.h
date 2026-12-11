@@ -32,6 +32,7 @@ Deeper explanations can be inside the header itself. Thank you!
     #include "training.h" // Training module
     #include "debthouse.h"
     #include "recreation.h"
+    #include "Events.h"
 
 // Menus
 int main_blackjack(GameData *gamedata);

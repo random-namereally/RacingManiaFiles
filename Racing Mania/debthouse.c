@@ -131,7 +131,7 @@ void debt_events(GameData *gamedata){
         int debt_interest = trainer->debt * DEBT_INTEREST_RATE;
         std_header("Debt Event");
         if(trainer->cash >= debt_interest){
-            printf("You paid %d to the debthouse as interest on your debt \n");
+            printf("You paid %d to the debthouse as interest on your debt \n", debt_interest);
             update_trainer_stat(trainer, NumCash, -debt_interest);
             printf("-%d Cash \n", debt_interest);
         }else if(trainer->cash < debt_interest){
