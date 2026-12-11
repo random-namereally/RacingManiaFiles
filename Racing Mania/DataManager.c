@@ -214,7 +214,7 @@ void update_trainer_stat(Trainer *trainer, Pass stat_type, int modifier)
         case NumDebt:                   trainer->debt               = clamp(trainer->debt + rounded, 0, 100000); break;
         case NumDebtLimit:              trainer->debt_limit         = clamp(trainer->debt_limit + rounded, 0, 100000); break;
         case NumCreditScore:            trainer->credit_score       = clamp(trainer->credit_score + rounded, 0, 100000); break;
-        case NumRaceSlotID:             trainer->raceslotid           = modifier; break;
+        case NumRaceSlotID:             trainer->raceslotid         = modifier; break;
 
         //Error
         default: break;

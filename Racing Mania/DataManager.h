@@ -13,15 +13,6 @@
 
 #define LOAD_SUCCESS        0
 
-#define G1MULT    0.50f
-#define G2MULT    0.40f
-#define G3MULT    0.30f
-#define OPENMULT  0.20f
-
-#define G1RACE        1
-#define G2RACE        2
-#define G3RACE        3
-#define OPENRACE      0
 
 #define LOAD_ERR_NULL       11
 #define LOAD_ERR_MISSING    12
@@ -33,43 +24,6 @@
 #define RACES_PER_TURN 3
 #define RACERS_PER_RACE 10
 #define RIVALS_PER_RACE (RACERS_PER_RACE-1)
-
-#define BASE_FR_SPEED    850.0f
-#define BASE_FR_STAMINA  600.0f
-#define BASE_FR_POWER    400.0f
-#define BASE_FR_GUTS     300.0f
-#define BASE_FR_WIT      400.0f
-
-#define BASE_PC_SPEED    750.0f
-#define BASE_PC_STAMINA  500.0f
-#define BASE_PC_POWER    600.0f
-#define BASE_PC_GUTS     300.0f
-#define BASE_PC_WIT      400.0f
-
-#define BASE_LS_SPEED    750.0f
-#define BASE_LS_STAMINA  500.0f
-#define BASE_LS_POWER    700.0f
-#define BASE_LS_GUTS     300.0f
-#define BASE_LS_WIT      400.0f
-
-#define BASE_EC_SPEED    750.0f
-#define BASE_EC_STAMINA  500.0f
-#define BASE_EC_POWER    800.0f
-#define BASE_EC_GUTS     300.0f
-#define BASE_EC_WIT      400.0f
-
-#define TURF_SPEED_MULT    0.95f
-#define TURF_STAMINA_MULT  1.05f
-#define TURF_POWER_MULT    0.95f
-#define TURF_GUTS_MULT     1.00f
-#define TURF_WIT_MULT      1.00f
-
-#define DIRT_SPEED_MULT    1.05f
-#define DIRT_STAMINA_MULT  0.95f
-#define DIRT_POWER_MULT    1.05f
-#define DIRT_GUTS_MULT     1.00f
-#define DIRT_WIT_MULT      1.00f
-
 
 #define UNSET -1
 
@@ -356,6 +310,7 @@ typedef struct {
         RaceRacerData racer[20];
         TrackSimData tracksimdata;
         int slot;
+        int bet;
     } RaceSimData;
 
 // End of track and race data structs
